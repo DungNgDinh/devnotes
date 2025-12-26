@@ -1,23 +1,30 @@
 const express = require('express');
 const path = require('path');
 const dotenv = require('dotenv');
-
+const cors = require('cors');
 dotenv.config({ path: path.join(__dirname, '../.env') });
 
-const connectDB = require('./config/db');
+const postRoute = require('./routes/post.route');
+const authRoute = require('./routes/auth.route');
+const authMiddleware = require('./middleware/auth.middleware');
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 5000;
 
 // Middleware
+app.use(cors({
+  origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+  credentials: true
+}));
 app.use(express.json());
 
 // Connect MongoDB
+const connectDB = require('./config/db');
 connectDB();
 
 // Routes
-const postRoute = require('./routes/post.route');
-app.use('/api/posts', postRoute);
+app.use('/api/posts', authMiddleware, postRoute);
+app.use('/api/auth', authRoute);
 
 // Root route
 app.get('/', (req, res) => res.send('Backend with MongoDB is running 🚀'));
