@@ -4,12 +4,12 @@
 *Mục tiêu: hiểu CRUD hoàn chỉnh end-to-end*
 
 - [x] **[BE]** Fix `post.remove()` → `deleteOne()` (bug hiện tại)
-- [ ] **[BE]** Thêm tên database vào `MONGODB_URI`
-- [ ] **[FE]** Dùng `API_ENDPOINTS` từ `src/config/api.ts` thay vì hardcode lại trong từng file
-- [ ] **[FE]** Implement nút **Delete** bài viết trên dashboard (confirm trước khi xóa)
-- [ ] **[FE]** Implement nút **Create Post** — modal hoặc trang riêng với form title + content
-- [ ] **[FE]** Implement nút **Edit Post** — load data hiện tại vào form, submit PUT request
-- [ ] **[FE]** Homepage load danh sách bài viết thật từ API
+- [x] **[BE]** Thêm tên database vào `MONGODB_URI`
+- [x] **[FE]** Dùng `API_ENDPOINTS` từ `src/config/api.ts` thay vì hardcode lại trong từng file
+- [x] **[FE]** Implement nút **Delete** bài viết trên dashboard (confirm trước khi xóa)
+- [x] **[FE]** Implement nút **Create Post** — modal hoặc trang riêng với form title + content
+- [x] **[FE]** Implement nút **Edit Post** — load data hiện tại vào form, submit PUT request
+- [x] **[FE]** Homepage load danh sách bài viết thật từ API
 
 ---
 
