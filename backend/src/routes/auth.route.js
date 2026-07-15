@@ -3,6 +3,8 @@ const express = require('express');
 const router = express.Router();
 const User = require('../models/user.model');
 const jwt = require('jsonwebtoken');
+const authMiddleware = require('../middleware/auth.middleware');
+const tokenBlacklist = require('../utils/tokenBlacklist');
 
 // Register (only used once to create admin)
 router.post('/register', async (req, res) => {
@@ -34,6 +36,12 @@ router.post('/login', async (req, res) => {
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
+});
+
+// Logout — revoke the current token so it can no longer be used
+router.post('/logout', authMiddleware, (req, res) => {
+  tokenBlacklist.add(req.token);
+  res.json({ message: 'Logged out successfully' });
 });
 
 module.exports = router;
