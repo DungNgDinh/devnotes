@@ -7,6 +7,10 @@ const jwt = require('jsonwebtoken');
 // Register (only used once to create admin)
 router.post('/register', async (req, res) => {
   try {
+    if (req.headers['x-register-secret'] !== process.env.REGISTER_SECRET) {
+      return res.status(403).json({ message: 'Forbidden' });
+    }
+
     const { username, password } = req.body;
     const user = new User({ username, password });
     await user.save();

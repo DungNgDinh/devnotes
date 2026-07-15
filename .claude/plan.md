@@ -16,7 +16,7 @@
 ## Phase 2 — Auth nâng cao
 *Mục tiêu: hiểu JWT lifecycle, protected routes, session management*
 
-- [ ] **[BE]** Bảo vệ `/api/auth/register` bằng một secret key trong header
+- [x] **[BE]** Bảo vệ `/api/auth/register` bằng một secret key trong header
 - [ ] **[BE]** Thêm `POST /api/auth/logout` — blacklist token bằng in-memory Set (sau nâng lên Redis)
 - [ ] **[BE]** Middleware phân quyền — phân biệt `role: admin` vs `role: reader`
 - [ ] **[FE]** Tự động redirect về `/admin/login` khi token hết hạn (handle 401 response)
