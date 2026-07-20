@@ -6,17 +6,13 @@ const jwt = require('jsonwebtoken');
 const authMiddleware = require('../middleware/auth.middleware');
 const tokenBlacklist = require('../utils/tokenBlacklist');
 
-// Register (only used once to create admin)
+// Register — public, always creates a reader account (role is never taken from the client)
 router.post('/register', async (req, res) => {
   try {
-    if (req.headers['x-register-secret'] !== process.env.REGISTER_SECRET) {
-      return res.status(403).json({ message: 'Forbidden' });
-    }
-
     const { username, password } = req.body;
-    const user = new User({ username, password });
+    const user = new User({ username, password, role: 'reader' });
     await user.save();
-    res.status(201).json({ message: 'Admin created successfully' });
+    res.status(201).json({ message: 'Account created successfully' });
   } catch (err) {
     res.status(400).json({ message: err.message });
   }
@@ -31,7 +27,7 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ message: 'Invalid username or password' });
     }
 
-    const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET || 'secret_key_blog', { expiresIn: '7d' });
+    const token = jwt.sign({ userId: user._id, role: user.role }, process.env.JWT_SECRET || 'secret_key_blog', { expiresIn: '7d' });
     res.json({ token });
   } catch (err) {
     res.status(500).json({ message: err.message });
