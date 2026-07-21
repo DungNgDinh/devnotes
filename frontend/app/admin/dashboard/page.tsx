@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { API_ENDPOINTS } from '@/src/config/api';
+import { apiFetch } from '@/src/lib/apiClient';
 
 type Post = {
   _id: string;
@@ -29,12 +30,10 @@ export default function AdminDashboard() {
       return;
     }
 
-    fetch(API_ENDPOINTS.POSTS, {
-      headers: { Authorization: `Bearer ${token}` }
-    })
+    apiFetch(API_ENDPOINTS.POSTS)
       .then(res => res.json())
       .then(data => setPosts(data))
-      .catch(() => router.push('/admin/login'));
+      .catch(() => {});
   }, [router]);
 
   const openCreate = () => {
@@ -52,7 +51,6 @@ export default function AdminDashboard() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-    const token = localStorage.getItem('token');
 
     const url = modal?.mode === 'edit'
       ? `${API_ENDPOINTS.POSTS}/${modal.post._id}`
@@ -60,42 +58,43 @@ export default function AdminDashboard() {
 
     const method = modal?.mode === 'edit' ? 'PUT' : 'POST';
 
-    const res = await fetch(url, {
-      method,
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`
-      },
-      body: JSON.stringify(form)
-    });
+    try {
+      const res = await apiFetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form)
+      });
 
-    if (res.ok) {
-      const saved: Post = await res.json();
-      if (modal?.mode === 'edit') {
-        setPosts(prev => prev.map(p => p._id === saved._id ? saved : p));
+      if (res.ok) {
+        const saved: Post = await res.json();
+        if (modal?.mode === 'edit') {
+          setPosts(prev => prev.map(p => p._id === saved._id ? saved : p));
+        } else {
+          setPosts(prev => [saved, ...prev]);
+        }
+        closeModal();
       } else {
-        setPosts(prev => [saved, ...prev]);
+        alert('Failed to save, please try again.');
       }
-      closeModal();
-    } else {
-      alert('Lưu thất bại, thử lại.');
+    } catch {
+      // apiFetch already redirected to /admin/login on 401
     }
     setSubmitting(false);
   };
 
   const handleDelete = async (id: string, title: string) => {
-    if (!confirm(`Bạn có chắc muốn xóa bài "${title}" không?`)) return;
+    if (!confirm(`Are you sure you want to delete "${title}"?`)) return;
 
-    const token = localStorage.getItem('token');
-    const res = await fetch(`${API_ENDPOINTS.POSTS}/${id}`, {
-      method: 'DELETE',
-      headers: { Authorization: `Bearer ${token}` }
-    });
+    try {
+      const res = await apiFetch(`${API_ENDPOINTS.POSTS}/${id}`, { method: 'DELETE' });
 
-    if (res.ok) {
-      setPosts(prev => prev.filter(p => p._id !== id));
-    } else {
-      alert('Xóa thất bại, thử lại.');
+      if (res.ok) {
+        setPosts(prev => prev.filter(p => p._id !== id));
+      } else {
+        alert('Failed to delete, please try again.');
+      }
+    } catch {
+      // apiFetch already redirected to /admin/login on 401
     }
   };
 

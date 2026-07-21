@@ -26,7 +26,7 @@
   - Áp `requireRole('admin')` cho `POST/PUT/DELETE /api/posts`; `GET /api/posts` chỉ cần `authMiddleware`
   - Script seed `backend/scripts/createAdmin.js` — tạo admin trực tiếp qua Mongoose (thay thế endpoint public đã bỏ), chạy tay khi cần thêm admin
   - Bỏ `REGISTER_SECRET` khỏi `.env` / `.env.example` (không còn dùng)
-- [ ] **[FE]** Tự động redirect về `/admin/login` khi token hết hạn (handle 401 response)
+- [x] **[FE]** Tự động redirect về `/admin/login` khi token hết hạn (handle 401 response)
 - [ ] **[FE]** Nút Logout xóa token khỏi localStorage và redirect
 - [ ] **[FE]** Phân tách rõ 2 khu vực theo role:
   - Storefront có trang login/register riêng cho `reader` (đọc, comment, save post) — dùng chung `POST /api/auth/register` + `/login`
