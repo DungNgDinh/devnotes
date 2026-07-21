@@ -5,6 +5,7 @@ export const API_ENDPOINTS = {
   AUTH: {
     LOGIN: `${API_URL}/api/auth/login`,
     REGISTER: `${API_URL}/api/auth/register`,
+    LOGOUT: `${API_URL}/api/auth/logout`,
   },
   POSTS: `${API_URL}/api/posts`,
 };

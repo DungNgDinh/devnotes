@@ -82,6 +82,17 @@ export default function AdminDashboard() {
     setSubmitting(false);
   };
 
+  const handleLogout = async () => {
+    try {
+      await apiFetch(API_ENDPOINTS.AUTH.LOGOUT, { method: 'POST' });
+    } catch {
+      // ignore — we log out locally regardless of the API result
+    } finally {
+      localStorage.removeItem('token');
+      router.push('/admin/login');
+    }
+  };
+
   const handleDelete = async (id: string, title: string) => {
     if (!confirm(`Are you sure you want to delete "${title}"?`)) return;
 
@@ -101,7 +112,15 @@ export default function AdminDashboard() {
   return (
     <div className="min-h-screen bg-gray-100 p-8">
       <div className="max-w-6xl mx-auto">
-        <h1 className="text-3xl font-bold mb-8">Admin Dashboard</h1>
+        <div className="flex justify-between items-center mb-8">
+          <h1 className="text-3xl font-bold">Admin Dashboard</h1>
+          <button
+            onClick={handleLogout}
+            className="text-gray-600 hover:text-gray-900 hover:underline"
+          >
+            Logout
+          </button>
+        </div>
         <button
           onClick={openCreate}
           className="bg-green-600 text-white px-6 py-3 rounded mb-6 hover:bg-green-700"
