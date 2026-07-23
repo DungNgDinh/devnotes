@@ -34,10 +34,13 @@ frontend/src/config/api.ts  # API base URL config
 ### API endpoints
 | Method | Path | Auth |
 |--------|------|------|
-| POST | `/api/auth/register` | Public |
+| POST | `/api/auth/register` | Public (always creates a `reader`) |
 | POST | `/api/auth/login` | Public |
-| GET/POST | `/api/posts` | JWT required |
-| GET/PUT/DELETE | `/api/posts/:id` | JWT required |
+| POST | `/api/auth/logout` | JWT required |
+| GET | `/api/posts` | Public |
+| POST | `/api/posts` | JWT required, `role: admin` |
+| GET | `/api/posts/:id` | Public |
+| PUT/DELETE | `/api/posts/:id` | JWT required, `role: admin` |
 
 ## Development
 

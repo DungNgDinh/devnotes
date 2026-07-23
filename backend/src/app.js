@@ -6,7 +6,6 @@ dotenv.config({ path: path.join(__dirname, '../.env') });
 
 const postRoute = require('./routes/post.route');
 const authRoute = require('./routes/auth.route');
-const authMiddleware = require('./middleware/auth.middleware');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -23,7 +22,7 @@ const connectDB = require('./config/db');
 connectDB();
 
 // Routes
-app.use('/api/posts', authMiddleware, postRoute);
+app.use('/api/posts', postRoute);
 app.use('/api/auth', authRoute);
 
 // Root route
