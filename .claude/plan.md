@@ -28,10 +28,10 @@
   - Bỏ `REGISTER_SECRET` khỏi `.env` / `.env.example` (không còn dùng)
 - [x] **[FE]** Tự động redirect về `/admin/login` khi token hết hạn (handle 401 response)
 - [x] **[FE]** Nút Logout xóa token khỏi localStorage và redirect
-- [ ] **[FE]** Phân tách rõ 2 khu vực theo role:
-  - Storefront có trang login/register riêng cho `reader` (đọc, comment, save post) — dùng chung `POST /api/auth/register` + `/login`
-  - `/admin/login` riêng biệt cho admin: sau khi login thành công, kiểm tra `role` từ JWT — nếu `role !== 'admin'` thì từ chối, không lưu token, không redirect vào dashboard
-  - `/admin/dashboard` (và mọi route con `/admin/*`): ngoài check có token, phải check thêm `role === 'admin'`, sai thì redirect ra ngoài — reader dù login hợp lệ vẫn không vào được admin dashboard
+- [x] **[FE]** Phân tách rõ 2 khu vực theo role:
+  - `/admin/login`: dùng `jwt-decode` để đọc `role` từ token trả về — nếu `role !== 'admin'` thì từ chối, không lưu token, không redirect vào dashboard
+  - `/admin/dashboard`: ngoài check có token, decode kiểm tra thêm `role === 'admin'`, sai thì xóa token + redirect ra `/admin/login`
+  - Trang login/register cho `reader` ở storefront để sau (Phase 3/4, khi có tính năng đọc/comment/save thật)
 
 ---
 

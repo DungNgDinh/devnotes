@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { API_ENDPOINTS } from '@/src/config/api';
+import { getTokenRole } from '@/src/lib/auth';
 
 export default function AdminLogin() {
   const [username, setUsername] = useState('');
@@ -22,6 +23,10 @@ export default function AdminLogin() {
 
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Login failed');
+
+      if (getTokenRole(data.token) !== 'admin') {
+        throw new Error('This account does not have access to the admin dashboard');
+      }
 
       localStorage.setItem('token', data.token);
       router.push('/admin/dashboard');

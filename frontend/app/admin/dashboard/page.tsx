@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { API_ENDPOINTS } from '@/src/config/api';
 import { apiFetch } from '@/src/lib/apiClient';
+import { getTokenRole } from '@/src/lib/auth';
 
 type Post = {
   _id: string;
@@ -25,7 +26,8 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     const token = localStorage.getItem('token');
-    if (!token) {
+    if (!token || getTokenRole(token) !== 'admin') {
+      localStorage.removeItem('token');
       router.push('/admin/login');
       return;
     }
