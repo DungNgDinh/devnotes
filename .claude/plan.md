@@ -38,7 +38,7 @@
 ## Phase 3 — Tính năng blog thực sự
 *Mục tiêu: data modeling phức tạp hơn, query MongoDB*
 
-- [ ] **[BE]** Thêm field `slug`, `excerpt`, `status` (draft/published) vào Post model
+- [x] **[BE]** Thêm field `slug`, `status` (draft/published) vào Post model (`excerpt` bỏ qua — FE tự truncate khi cần)
 - [ ] **[BE]** `GET /api/posts` public — chỉ trả về bài `published`, thêm pagination (`?page=1&limit=10`)
 - [ ] **[BE]** `GET /api/posts/:slug` — truy cập bài viết qua slug thay vì `_id`
 - [ ] **[BE]** Thêm **Tags** — mảng string trên Post model, filter theo tag (`?tag=nodejs`)

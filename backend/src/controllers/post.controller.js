@@ -24,8 +24,8 @@ exports.getPostById = async (req, res) => {
 // POST /api/posts
 exports.createPost = async (req, res) => {
   try {
-    const { title, content } = req.body;
-    const post = new Post({ title, content });
+    const { title, content, status } = req.body;
+    const post = new Post({ title, content, status });
     await post.save();
     res.status(201).json(post);
   } catch (err) {
@@ -36,12 +36,13 @@ exports.createPost = async (req, res) => {
 // PUT /api/posts/:id
 exports.updatePost = async (req, res) => {
   try {
-    const { title, content } = req.body;
+    const { title, content, status } = req.body;
     const post = await Post.findById(req.params.id);
     if (!post) return res.status(404).json({ message: 'Post not found' });
 
     post.title = title ?? post.title;
     post.content = content ?? post.content;
+    post.status = status ?? post.status;
 
     await post.save();
     res.json(post);

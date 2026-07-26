@@ -1,5 +1,15 @@
 const mongoose = require('mongoose');
 
+function generateSlug(title) {
+  return title
+    .toLowerCase()
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-')
+    + '-' + Math.random().toString(36).slice(2, 6);
+}
+
 const postSchema = new mongoose.Schema({
   title: {
     type: String,
@@ -10,10 +20,27 @@ const postSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+  slug: {
+    type: String,
+    unique: true,
+    trim: true
+  },
+  status: {
+    type: String,
+    enum: ['draft', 'published'],
+    default: 'draft'
+  },
   createdAt: {
     type: Date,
     default: Date.now
   }
+});
+
+postSchema.pre('save', function (next) {
+  if (!this.slug) {
+    this.slug = generateSlug(this.title);
+  }
+  next();
 });
 
 module.exports = mongoose.model('Post', postSchema);

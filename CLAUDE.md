@@ -84,6 +84,18 @@ curl -X POST http://localhost:5000/api/auth/register \
   -d '{"username":"admin","password":"yourpassword"}'
 ```
 
+## Commit convention
+
+Commit after each completed item in the plan. Format:
+
+```
+Phase <number>: <short description of the completed item>
+```
+
+Examples:
+- `Phase 3: add slug and status fields to Post model`
+- `Phase 3: filter published posts with pagination`
+
 ## Known gaps
 
 - Dashboard Edit/Delete buttons have no handlers yet
