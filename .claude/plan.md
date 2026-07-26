@@ -40,8 +40,11 @@
 
 - [x] **[BE]** Thêm field `slug`, `status` (draft/published) vào Post model (`excerpt` bỏ qua — FE tự truncate khi cần)
 - [ ] **[BE]** `GET /api/posts` public — chỉ trả về bài `published`, thêm pagination (`?page=1&limit=10`)
+- [ ] **[BE]** `GET /api/posts/admin` admin only — trả toàn bộ bài (draft + published), dùng middleware `authMiddleware` + `requireRole('admin')` hiện có
+- [ ] **[BE]** `PUT /api/posts/:id` — cho phép toggle `status` (publish/unpublish) từ dashboard
 - [ ] **[BE]** `GET /api/posts/:slug` — truy cập bài viết qua slug thay vì `_id`
 - [ ] **[BE]** Thêm **Tags** — mảng string trên Post model, filter theo tag (`?tag=nodejs`)
+- [ ] **[FE]** Dashboard dùng `GET /api/admin/posts`, thêm nút Publish/Unpublish per row
 - [ ] **[FE]** Trang chi tiết bài viết `/blog/[slug]`
 - [ ] **[FE]** Render Markdown content (dùng `react-markdown`)
 - [ ] **[FE]** Filter bài viết theo tag trên Homepage
