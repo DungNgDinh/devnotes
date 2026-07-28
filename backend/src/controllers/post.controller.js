@@ -8,6 +8,11 @@ exports.getPosts = async (req, res) => {
     const skip = (page - 1) * limit;
 
     const filter = { status: 'published' };
+    if (req.query.tag) {
+      const tags = req.query.tag.split(',').map(t => t.trim().toLowerCase()).filter(Boolean);
+      if (tags.length) filter.tags = { $in: tags };
+    }
+
     const [posts, total] = await Promise.all([
       Post.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit),
       Post.countDocuments(filter),
@@ -68,8 +73,8 @@ exports.getPostBySlug = async (req, res) => {
 // POST /api/posts
 exports.createPost = async (req, res) => {
   try {
-    const { title, content, status } = req.body;
-    const post = new Post({ title, content, status });
+    const { title, content, status, tags } = req.body;
+    const post = new Post({ title, content, status, tags });
     await post.save();
     res.status(201).json(post);
   } catch (err) {
@@ -80,13 +85,14 @@ exports.createPost = async (req, res) => {
 // PUT /api/posts/:id
 exports.updatePost = async (req, res) => {
   try {
-    const { title, content, status } = req.body;
+    const { title, content, status, tags } = req.body;
     const post = await Post.findById(req.params.id);
     if (!post) return res.status(404).json({ message: 'Post not found' });
 
     post.title = title ?? post.title;
     post.content = content ?? post.content;
     post.status = status ?? post.status;
+    post.tags = tags ?? post.tags;
 
     await post.save();
     res.json(post);
