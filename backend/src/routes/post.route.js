@@ -7,6 +7,7 @@ const {
   getPosts,
   getAdminPosts,
   getPostById,
+  getPostBySlug,
   createPost,
   updatePost,
   deletePost
@@ -14,6 +15,7 @@ const {
 
 router.get('/', getPosts);
 router.get('/admin', authMiddleware, requireRole('admin'), getAdminPosts);
+router.get('/slug/:slug', getPostBySlug);
 router.get('/:id', getPostById);
 router.post('/', authMiddleware, requireRole('admin'), createPost);
 router.put('/:id', authMiddleware, requireRole('admin'), updatePost);

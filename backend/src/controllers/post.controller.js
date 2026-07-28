@@ -43,10 +43,21 @@ exports.getAdminPosts = async (req, res) => {
   }
 };
 
-// GET /api/posts/:id
+// GET /api/posts/:id — public, published only
 exports.getPostById = async (req, res) => {
   try {
-    const post = await Post.findById(req.params.id);
+    const post = await Post.findOne({ _id: req.params.id, status: 'published' });
+    if (!post) return res.status(404).json({ message: 'Post not found' });
+    res.json(post);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// GET /api/posts/slug/:slug — public, published only
+exports.getPostBySlug = async (req, res) => {
+  try {
+    const post = await Post.findOne({ slug: req.params.slug, status: 'published' });
     if (!post) return res.status(404).json({ message: 'Post not found' });
     res.json(post);
   } catch (err) {
