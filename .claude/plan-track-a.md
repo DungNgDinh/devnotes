@@ -1,0 +1,104 @@
+# Track A — Admin Panel (Technical Plan)
+
+Phạm vi: toàn bộ khu vực quản trị `/admin/*`. Làm tuần tự theo phase, không nhảy phase khi phase trước chưa xong.
+
+Menu cuối cùng trong Admin Panel: Dashboard, Posts, Comments, Categories, Menu, Users, Site Settings.
+
+---
+
+## Phase A0 — Admin Shell (nền tảng, làm trước tiên)
+
+*Mục tiêu: có một khung admin dùng chung cho mọi trang phía sau, tránh lặp lại auth-guard như hiện tại.*
+
+1. [ ] **[FE]** `app/admin/layout.tsx` — layout riêng biệt hoàn toàn cho `/admin/*`, không kế thừa style/header/footer của storefront
+2. [ ] **[FE]** Component `AdminSidebar` — nav tĩnh với 7 mục: Dashboard, Posts, Comments, Categories, Menu, Users, Settings
+3. [ ] **[FE]** Auth guard tập trung tại layout: kiểm tra token + `role === 'admin'` một lần duy nhất ở `admin/layout.tsx`, xoá các check `useEffect` rải rác trong từng page hiện tại (dashboard đang tự check riêng)
+4. [ ] **[FE]** Xử lý 401 tập trung (redirect `/admin/login`) qua interceptor của hàm `apiFetch` dùng chung, không lặp lại ở từng page
+
+---
+
+## Phase A1 — Dashboard tổng quan
+
+*Mục tiêu: trang chủ của khu Admin, hiển thị số liệu nhanh.*
+
+1. [ ] **[BE]** `GET /api/admin/stats` — trả về: tổng số post (theo status draft/published), tổng comment (theo trạng thái chờ duyệt/đã duyệt), tổng số user
+2. [ ] **[FE]** Trang `/admin` (hoặc `/admin/dashboard`) — hiển thị số liệu dạng card/stat, không cần biểu đồ phức tạp ở giai đoạn này
+
+---
+
+## Phase A2 — Post management (hoàn thiện, gộp Tag/Media/SEO vào config bài viết)
+
+*Mục tiêu: dashboard Post hoạt động đúng với API hiện có, mở rộng form để chứa tag, media, SEO ngay trong 1 bài viết — không tách trang riêng.*
+
+1. [ ] **[FE]** Fix bug: dashboard đang gọi API public (`/api/posts`, chỉ trả published) và expect mảng thô — đổi sang gọi `GET /api/posts/admin` (trả toàn bộ status) và đọc đúng field `data.posts` thay vì coi response là array
+2. [ ] **[FE]** Thêm input **Tags** vào form Create/Edit Post (text input, phân cách bởi dấu phẩy — backend đã hỗ trợ mảng string + lowercase/trim)
+3. [ ] **[FE]** Thêm toggle **Status** (draft/published) vào form Create/Edit Post, và nút Publish/Unpublish nhanh ngay trên từng dòng trong bảng danh sách
+4. [ ] **[BE]** Thêm field `coverImage` (string URL) vào Post model
+5. [ ] **[BE]** Endpoint upload ảnh — `POST /api/posts/:id/media` hoặc upload trực tiếp trong payload tạo/sửa post, dùng `multer`, lưu local hoặc Cloudinary (quyết định lúc triển khai)
+6. [ ] **[FE]** Input upload cover image trong form Post, preview ảnh đã chọn
+7. [ ] **[BE]** Thêm field `seo` (object: `metaTitle`, `metaDescription`) vào Post model
+8. [ ] **[FE]** Thêm 2 input **Meta title** / **Meta description** trong cùng form Post (có thể để trong 1 section thu gọn "SEO settings" của cùng form, không tách trang)
+
+---
+
+## Phase A3 — Comment management
+
+*Mục tiêu: xây mới hoàn toàn (backend chưa có Comment model), phục vụ duyệt/xoá từ Admin Panel.*
+
+1. [ ] **[BE]** Tạo `Comment` model — fields: `postId` (ref Post), `content`, `authorName` hoặc `userId` (nếu reader đã đăng nhập), `status` (`pending`/`approved`/`spam`), `createdAt`
+2. [ ] **[BE]** `GET /api/admin/comments` — danh sách toàn bộ comment mọi status, có filter theo status, phân trang
+3. [ ] **[BE]** `PATCH /api/admin/comments/:id` — đổi status (approve/spam)
+4. [ ] **[BE]** `DELETE /api/admin/comments/:id` — xoá comment, protected bởi `requireRole('admin')`
+5. [ ] **[FE]** Trang `/admin/comments` — bảng danh sách comment, filter theo status, nút Approve/Spam/Delete
+6. [ ] Ghi chú: endpoint public để reader gửi comment (`POST /api/posts/:id/comments`) thuộc Track B, chỉ list/quản lý ở đây
+
+---
+
+## Phase A4 — Category management
+
+*Mục tiêu: thêm phân loại chính thức (1 bài thuộc 1 category), khác với Tag (nhiều-nhiều, chỉ phục vụ filter).*
+
+1. [ ] **[BE]** Tạo `Category` model — fields: `name`, `slug` (auto từ name)
+2. [ ] **[BE]** `GET /api/categories` (public, danh sách category cho storefront) và `GET/POST/PUT/DELETE /api/admin/categories` (CRUD, admin only)
+3. [ ] **[BE]** Thêm field `category` (ref `Category`, optional hoặc required — quyết định lúc triển khai) vào Post model
+4. [ ] **[FE]** Trang `/admin/categories` — bảng danh sách + form tạo/sửa/xoá category
+5. [ ] **[FE]** Thêm dropdown chọn **Category** vào form Create/Edit Post (Phase A2 mở rộng nhẹ khi Category đã tồn tại)
+
+---
+
+## Phase A5 — Menu management
+
+*Mục tiêu: cho phép admin cấu hình menu điều hướng hiển thị ở Storefront mà không cần sửa code.*
+
+1. [ ] **[BE]** Tạo `MenuItem` model — fields: `label`, `url` (hoặc `linkType` + `refId` nếu muốn trỏ tới Category/Post cụ thể), `order` (số thứ tự hiển thị), `parentId` (optional, nếu cần menu con)
+2. [ ] **[BE]** `GET /api/menu` (public, cho storefront lấy menu hiển thị) và `GET/POST/PUT/DELETE /api/admin/menu` (CRUD, admin only)
+3. [ ] **[FE]** Trang `/admin/menu` — danh sách menu item, thêm/sửa/xoá, sắp xếp thứ tự (kéo-thả hoặc input số order đơn giản trước)
+
+---
+
+## Phase A6 — User management
+
+*Mục tiêu: admin xem và quản lý tài khoản user (hiện chưa có bất kỳ endpoint nào ngoài register/login).*
+
+1. [ ] **[BE]** `GET /api/admin/users` — danh sách user (ẩn password), phân trang
+2. [ ] **[BE]** `PATCH /api/admin/users/:id` — đổi `role` (admin/reader), khoá/mở tài khoản (thêm field `isActive` vào User model)
+3. [ ] **[BE]** `DELETE /api/admin/users/:id` — xoá user (cân nhắc: chặn không cho admin tự xoá chính mình)
+4. [ ] **[FE]** Trang `/admin/users` — bảng danh sách user, đổi role, khoá/mở, xoá
+
+---
+
+## Phase A7 — Site Settings
+
+*Mục tiêu: các cấu hình chung của site, quản lý tập trung thay vì hardcode trong frontend.*
+
+1. [ ] **[BE]** Tạo `SiteSetting` model (singleton document) — fields gợi ý: `siteName`, `siteDescription`, `logoUrl`, `socialLinks` (object: facebook/twitter/...)
+2. [ ] **[BE]** `GET /api/settings` (public, cho storefront đọc) và `PUT /api/admin/settings` (admin only, update)
+3. [ ] **[FE]** Trang `/admin/settings` — form cập nhật các field trên
+
+---
+
+## Ghi chú chung
+
+- Mọi endpoint `/api/admin/*` đều qua `authMiddleware` + `requireRole('admin')` như pattern hiện có ở `/api/posts/admin`.
+- Không làm Track B (Storefront) song song — theo quyết định đã chốt, Track A đi hết trước.
+- Track C (pending, chưa lên kế hoạch chi tiết): xem `plan-track-c.md`.
