@@ -1,0 +1,75 @@
+/* Admin Panel design tokens — sourced from the "Bloom & Co." Claude Design
+   system that the Devnotes admin prototype references. Scoped to #admin-root
+   so it never leaks into the storefront's globals.css. */
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap');
+
+#admin-root {
+  --bc-pine: #2D4A3E;
+  --bc-forest: #3D6354;
+  --bc-terracotta: #C97F6B;
+  --bc-petal: #F5DDD6;
+  --bc-sage: #8BA3A0;
+  --bc-dew: #D6E4E2;
+  --bc-buttermilk: #E8D5A0;
+  --bc-ivory: #FAF7F2;
+  --bc-ink: #1E2B28;
+  --bc-dusk: #5A6B68;
+  --bc-clay: #B8A48C;
+
+  --bc-pine-90: #41594F;
+  --bc-pine-12: #E0E3DE;
+  --bc-ivory-pure: #FFFDF9;
+  --bc-line: #E6E1D6;
+  --bc-line-strong: #C9C1AE;
+  --bc-shadow: rgba(30, 43, 40, 0.08);
+  --bc-shadow-soft: rgba(30, 43, 40, 0.04);
+
+  --bg: var(--bc-ivory);
+  --bg-elevated: var(--bc-ivory-pure);
+  --bg-tinted: var(--bc-dew);
+  --bg-inverse: var(--bc-pine);
+
+  --fg: var(--bc-ink);
+  --fg-muted: var(--bc-dusk);
+  --fg-onDark: var(--bc-ivory);
+  --fg-onDarkMuted: rgba(250, 247, 242, 0.72);
+  --fg-accent: var(--bc-terracotta);
+
+  --border: var(--bc-line);
+  --border-strong: var(--bc-line-strong);
+  --border-onDark: rgba(250, 247, 242, 0.18);
+
+  --font-display: "Cormorant Garamond", "Cormorant", Georgia, "Times New Roman", serif;
+  --font-body: "Work Sans", "DM Sans", "Helvetica Neue", Inter, system-ui, sans-serif;
+
+  --r-2: 4px;
+  --r-3: 8px;
+  --r-pill: 999px;
+
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  display: flex;
+}
+
+#admin-root h1, #admin-root h2, #admin-root h3 {
+  font-family: var(--font-display);
+  font-weight: 300;
+  margin: 0;
+}
+
+#admin-root .label {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+#admin-root .small {
+  font-size: 13px;
+  color: var(--fg-muted);
+}
