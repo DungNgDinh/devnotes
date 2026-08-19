@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { API_ENDPOINTS } from '@/src/config/api';
 import { apiFetch } from '@/src/lib/apiClient';
-import { getTokenRole } from '@/src/lib/auth';
 
 type Post = {
   _id: string;
@@ -25,18 +24,11 @@ export default function AdminDashboard() {
   const router = useRouter();
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (!token || getTokenRole(token) !== 'admin') {
-      localStorage.removeItem('token');
-      router.push('/admin/login');
-      return;
-    }
-
     apiFetch(API_ENDPOINTS.POSTS)
       .then(res => res.json())
       .then(data => setPosts(data))
       .catch(() => {});
-  }, [router]);
+  }, []);
 
   const openCreate = () => {
     setForm({ title: '', content: '' });

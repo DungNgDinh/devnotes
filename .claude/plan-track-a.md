@@ -10,10 +10,10 @@ Menu cuối cùng trong Admin Panel: Dashboard, Posts, Comments, Categories, Men
 
 *Mục tiêu: có một khung admin dùng chung cho mọi trang phía sau, tránh lặp lại auth-guard như hiện tại.*
 
-1. [ ] **[FE]** `app/admin/layout.tsx` — layout riêng biệt hoàn toàn cho `/admin/*`, không kế thừa style/header/footer của storefront
-2. [ ] **[FE]** Component `AdminSidebar` — nav tĩnh với 7 mục: Dashboard, Posts, Comments, Categories, Menu, Users, Settings
-3. [ ] **[FE]** Auth guard tập trung tại layout: kiểm tra token + `role === 'admin'` một lần duy nhất ở `admin/layout.tsx`, xoá các check `useEffect` rải rác trong từng page hiện tại (dashboard đang tự check riêng)
-4. [ ] **[FE]** Xử lý 401 tập trung (redirect `/admin/login`) qua interceptor của hàm `apiFetch` dùng chung, không lặp lại ở từng page
+1. [x] **[FE]** `app/admin/layout.tsx` — layout riêng biệt hoàn toàn cho `/admin/*`, không kế thừa style/header/footer của storefront
+2. [x] **[FE]** Component `AdminSidebar` — nav tĩnh với 7 mục: Dashboard, Posts, Comments, Categories, Menu, Users, Settings
+3. [x] **[FE]** Auth guard tập trung tại layout: kiểm tra token + `role === 'admin'` một lần duy nhất ở `admin/layout.tsx`, xoá các check `useEffect` rải rác trong từng page hiện tại (dashboard đang tự check riêng)
+4. [x] **[FE]** Xử lý 401 tập trung (redirect `/admin/login`) qua interceptor của hàm `apiFetch` dùng chung, không lặp lại ở từng page
 
 ---
 
