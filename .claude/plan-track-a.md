@@ -23,6 +23,8 @@ Menu cuối cùng trong Admin Panel: Dashboard, Posts, Comments, Categories, Men
 
 1. [x] **[BE]** `GET /api/admin/stats` — trả về: tổng số post (theo status draft/published), tổng comment (theo trạng thái chờ duyệt/đã duyệt), tổng số user
 2. [x] **[FE]** Trang `/admin` (hoặc `/admin/dashboard`) — hiển thị số liệu dạng card/stat, không cần biểu đồ phức tạp ở giai đoạn này
+3. [x] **[FE]** Trang `/admin/login` — reskin theo Claude Design mockup (Bloom & Co. tokens), field Username thay Email, show/hide password, remember-me (UI-only, chưa đổi JWT expiry)
+4. [ ] **[BE][FE]** Forgot password cho admin — cơ chế gửi reset token (email SMTP thật hay log server console) CHƯA CHỐT, làm ngay sau khi trang login xong. Không implement ở bước này.
 
 ---
 

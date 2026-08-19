@@ -43,9 +43,15 @@
   --font-display: "Cormorant Garamond", "Cormorant", Georgia, "Times New Roman", serif;
   --font-body: "Work Sans", "DM Sans", "Helvetica Neue", Inter, system-ui, sans-serif;
 
+  --r-1: 2px;
   --r-2: 4px;
   --r-3: 8px;
+  --r-4: 12px;
   --r-pill: 999px;
+
+  --action-primary-bg: var(--bc-pine);
+  --action-primary-fg: var(--bc-ivory);
+  --action-primary-bg-hover: var(--bc-forest);
 
   background: var(--bg);
   color: var(--fg);
