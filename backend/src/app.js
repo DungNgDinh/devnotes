@@ -6,6 +6,7 @@ dotenv.config({ path: path.join(__dirname, '../.env') });
 
 const postRoute = require('./routes/post.route');
 const authRoute = require('./routes/auth.route');
+const adminRoute = require('./routes/admin.route');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -24,6 +25,7 @@ connectDB();
 // Routes
 app.use('/api/posts', postRoute);
 app.use('/api/auth', authRoute);
+app.use('/api/admin', adminRoute);
 
 // Root route
 app.get('/', (req, res) => res.send('Backend with MongoDB is running 🚀'));

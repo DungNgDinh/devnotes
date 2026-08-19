@@ -1,6 +1,8 @@
 'use client';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { API_ENDPOINTS } from '@/src/config/api';
+import { apiFetch } from '@/src/lib/apiClient';
 
 const NAV_ITEMS = [
   {
@@ -76,6 +78,18 @@ const NAV_ITEMS = [
 
 export default function AdminSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    try {
+      await apiFetch(API_ENDPOINTS.AUTH.LOGOUT, { method: 'POST' });
+    } catch {
+      // ignore — we log out locally regardless of the API result
+    } finally {
+      localStorage.removeItem('token');
+      router.push('/admin/login');
+    }
+  };
 
   return (
     <aside
@@ -155,6 +169,28 @@ export default function AdminSidebar() {
           A
         </div>
         <span style={{ color: 'var(--fg-onDark)', fontSize: 13, fontWeight: 500 }}>Admin</span>
+      </div>
+
+      <div
+        onClick={handleLogout}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 10,
+          marginTop: 10,
+          padding: '8px 8px',
+          borderRadius: 'var(--r-2)',
+          fontSize: 13,
+          color: 'var(--fg-onDarkMuted)',
+          cursor: 'pointer',
+        }}
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" y1="12" x2="9" y2="12" />
+        </svg>
+        <span>Log out</span>
       </div>
     </aside>
   );

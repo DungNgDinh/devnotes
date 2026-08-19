@@ -21,8 +21,8 @@ Menu cuối cùng trong Admin Panel: Dashboard, Posts, Comments, Categories, Men
 
 *Mục tiêu: trang chủ của khu Admin, hiển thị số liệu nhanh.*
 
-1. [ ] **[BE]** `GET /api/admin/stats` — trả về: tổng số post (theo status draft/published), tổng comment (theo trạng thái chờ duyệt/đã duyệt), tổng số user
-2. [ ] **[FE]** Trang `/admin` (hoặc `/admin/dashboard`) — hiển thị số liệu dạng card/stat, không cần biểu đồ phức tạp ở giai đoạn này
+1. [x] **[BE]** `GET /api/admin/stats` — trả về: tổng số post (theo status draft/published), tổng comment (theo trạng thái chờ duyệt/đã duyệt), tổng số user
+2. [x] **[FE]** Trang `/admin` (hoặc `/admin/dashboard`) — hiển thị số liệu dạng card/stat, không cần biểu đồ phức tạp ở giai đoạn này
 
 ---
 
