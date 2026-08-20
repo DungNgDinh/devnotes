@@ -1,84 +1,112 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { API_ENDPOINTS } from '@/src/config/api';
 import { apiFetch } from '@/src/lib/apiClient';
 
 type Post = {
   _id: string;
   title: string;
-  content: string;
   tags: string[];
+  status: 'draft' | 'published';
   createdAt: string;
 };
 
-type ModalState =
-  | { mode: 'create' }
-  | { mode: 'edit'; post: Post }
-  | null;
+type Pagination = { total: number; page: number; limit: number; totalPages: number };
+
+type StatusFilter = 'all' | 'draft' | 'published';
+
+const tableWrapStyle: React.CSSProperties = {
+  background: 'var(--bg-elevated)',
+  border: '1px solid var(--border)',
+  borderRadius: 'var(--r-3)',
+  overflow: 'hidden',
+};
+
+const tableRowStyle: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 16,
+  padding: '12px 20px',
+  borderBottom: '1px solid var(--border)',
+};
+
+const filterBtnStyle = (active: boolean): React.CSSProperties => ({
+  padding: '6px 14px',
+  borderRadius: 'var(--r-pill)',
+  fontSize: 13,
+  cursor: 'pointer',
+  background: active ? 'var(--bg-inverse)' : 'transparent',
+  color: active ? 'var(--fg-onDark)' : 'var(--fg-muted)',
+  border: active ? 'none' : '1px solid var(--border)',
+});
+
+const iconActionStyle: React.CSSProperties = {
+  width: 28,
+  height: 28,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  borderRadius: 'var(--r-2)',
+  border: '1px solid var(--border)',
+  cursor: 'pointer',
+  color: 'var(--fg-muted)',
+};
+
+const iconActionDangerStyle: React.CSSProperties = {
+  ...iconActionStyle,
+  color: 'var(--bc-terracotta)',
+};
+
+const badgeStyle = (status: string): React.CSSProperties => ({
+  display: 'inline-block',
+  padding: '2px 10px',
+  borderRadius: 'var(--r-pill)',
+  fontSize: 12,
+  fontWeight: 500,
+  background: status === 'published' ? 'var(--bc-dew)' : 'var(--bc-petal)',
+  color: status === 'published' ? 'var(--bc-forest)' : 'var(--bc-terracotta)',
+});
 
 export default function AdminPosts() {
+  const router = useRouter();
   const [posts, setPosts] = useState<Post[]>([]);
-  const [modal, setModal] = useState<ModalState>(null);
-  const [form, setForm] = useState({ title: '', content: '', tagsText: '' });
-  const [submitting, setSubmitting] = useState(false);
+  const [pagination, setPagination] = useState<Pagination | null>(null);
+  const [page, setPage] = useState(1);
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  // Search chưa nối logic lọc — chỉ hiện UI, xem Phase A2 item 13.
+  const [search, setSearch] = useState('');
 
   useEffect(() => {
-    apiFetch(`${API_ENDPOINTS.POSTS}/admin`)
+    const statusQuery = statusFilter === 'all' ? '' : `&status=${statusFilter}`;
+    apiFetch(`${API_ENDPOINTS.POSTS}/admin?page=${page}${statusQuery}`)
       .then(res => res.json())
-      .then(data => setPosts(data.posts ?? []))
+      .then(data => {
+        setPosts(data.posts ?? []);
+        setPagination(data.pagination ?? null);
+      })
       .catch(() => {});
-  }, []);
+  }, [page, statusFilter]);
 
-  const openCreate = () => {
-    setForm({ title: '', content: '', tagsText: '' });
-    setModal({ mode: 'create' });
+  const changeFilter = (f: StatusFilter) => {
+    setStatusFilter(f);
+    setPage(1);
   };
 
-  const openEdit = (post: Post) => {
-    setForm({ title: post.title, content: post.content, tagsText: post.tags.join(', ') });
-    setModal({ mode: 'edit', post });
-  };
-
-  const closeModal = () => setModal(null);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitting(true);
-
-    const url = modal?.mode === 'edit'
-      ? `${API_ENDPOINTS.POSTS}/${modal.post._id}`
-      : API_ENDPOINTS.POSTS;
-
-    const method = modal?.mode === 'edit' ? 'PUT' : 'POST';
-
-    const payload = {
-      title: form.title,
-      content: form.content,
-      tags: form.tagsText.split(',').map(t => t.trim()).filter(Boolean),
-    };
-
+  const toggleStatus = async (post: Post) => {
+    const newStatus = post.status === 'published' ? 'draft' : 'published';
     try {
-      const res = await apiFetch(url, {
-        method,
+      const res = await apiFetch(`${API_ENDPOINTS.POSTS}/${post._id}`, {
+        method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify({ status: newStatus }),
       });
-
       if (res.ok) {
-        const saved: Post = await res.json();
-        if (modal?.mode === 'edit') {
-          setPosts(prev => prev.map(p => p._id === saved._id ? saved : p));
-        } else {
-          setPosts(prev => [saved, ...prev]);
-        }
-        closeModal();
-      } else {
-        alert('Failed to save, please try again.');
+        setPosts(prev => prev.map(p => p._id === post._id ? { ...p, status: newStatus } : p));
       }
     } catch {
       // apiFetch already redirected to /admin/login on 401
     }
-    setSubmitting(false);
   };
 
   const handleDelete = async (id: string, title: string) => {
@@ -86,7 +114,6 @@ export default function AdminPosts() {
 
     try {
       const res = await apiFetch(`${API_ENDPOINTS.POSTS}/${id}`, { method: 'DELETE' });
-
       if (res.ok) {
         setPosts(prev => prev.filter(p => p._id !== id));
       } else {
@@ -98,108 +125,86 @@ export default function AdminPosts() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 p-8">
-      <div className="max-w-6xl mx-auto">
-        <div className="flex justify-between items-center mb-8">
-          <h1 className="text-3xl font-bold">Posts</h1>
+    <div style={{ padding: '32px 64px 16px 64px', width: '100%', boxSizing: 'border-box' }}>
+      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 24, marginBottom: 8 }}>
+        <div>
+          <div className="label" style={{ marginBottom: 2 }}>Content</div>
+          <h1>Posts</h1>
         </div>
-        <button
-          onClick={openCreate}
-          className="bg-green-600 text-white px-6 py-3 rounded mb-6 hover:bg-green-700"
+        <div
+          onClick={() => router.push('/admin/posts/new')}
+          style={{
+            background: 'var(--action-primary-bg)', color: 'var(--action-primary-fg)',
+            padding: '10px 18px', borderRadius: 'var(--r-2)', fontSize: 14, fontWeight: 500, cursor: 'pointer',
+          }}
         >
-          Create New Post
-        </button>
-
-        <div className="bg-white rounded-lg shadow">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b">
-              <tr>
-                <th className="text-left p-4">Title</th>
-                <th className="text-left p-4">Created Date</th>
-                <th className="text-left p-4">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {posts.map(post => (
-                <tr key={post._id} className="border-b">
-                  <td className="p-4">
-                    {post.title}
-                    {post.tags.length > 0 && (
-                      <div className="text-xs text-gray-500">{post.tags.join(', ')}</div>
-                    )}
-                  </td>
-                  <td className="p-4">{new Date(post.createdAt).toLocaleDateString('en-US')}</td>
-                  <td className="p-4">
-                    <button
-                      className="text-blue-600 mr-4 hover:underline"
-                      onClick={() => openEdit(post)}
-                    >
-                      Edit
-                    </button>
-                    <button
-                      className="text-red-600 hover:underline"
-                      onClick={() => handleDelete(post._id, post.title)}
-                    >
-                      Delete
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          New post
         </div>
       </div>
 
-      {/* Modal Create / Edit */}
-      {modal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-lg p-6">
-            <h2 className="text-xl font-bold mb-4">
-              {modal.mode === 'edit' ? 'Edit Post' : 'Create New Post'}
-            </h2>
-            <form onSubmit={handleSubmit}>
-              <input
-                type="text"
-                placeholder="Title"
-                value={form.title}
-                onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
-                className="w-full p-3 border rounded mb-4"
-                required
-              />
-              <textarea
-                placeholder="Content"
-                value={form.content}
-                onChange={e => setForm(f => ({ ...f, content: e.target.value }))}
-                className="w-full p-3 border rounded mb-4 h-48 resize-none"
-                required
-              />
-              <input
-                type="text"
-                placeholder="react, css, tips"
-                value={form.tagsText}
-                onChange={e => setForm(f => ({ ...f, tagsText: e.target.value }))}
-                className="w-full p-3 border rounded mb-4"
-              />
-              <div className="flex justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  className="px-4 py-2 rounded border hover:bg-gray-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
-                >
-                  {submitting ? 'Saving...' : 'Save'}
-                </button>
-              </div>
-            </form>
-          </div>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginBottom: 8 }}>
+        <div style={{ display: 'flex', gap: 6 }}>
+          <div style={filterBtnStyle(statusFilter === 'all')} onClick={() => changeFilter('all')}>All</div>
+          <div style={filterBtnStyle(statusFilter === 'published')} onClick={() => changeFilter('published')}>Published</div>
+          <div style={filterBtnStyle(statusFilter === 'draft')} onClick={() => changeFilter('draft')}>Draft</div>
         </div>
-      )}
+        <input
+          type="text"
+          placeholder="Search posts…"
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          style={{
+            border: '1px solid var(--border)', borderRadius: 'var(--r-3)', padding: '8px 12px',
+            fontSize: 14, background: 'var(--bg)', color: 'var(--fg)', width: 220,
+          }}
+        />
+      </div>
+
+      <div style={tableWrapStyle}>
+        {posts.map(post => (
+          <div key={post._id} style={tableRowStyle}>
+            <div style={{ flex: '1 1 auto', minWidth: 0 }}>
+              <div style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{post.title}</div>
+              {post.tags.length > 0 && <div className="small">{post.tags.join(', ')}</div>}
+            </div>
+            <span style={{ width: 110 }}><span style={badgeStyle(post.status)}>{post.status}</span></span>
+            <span style={{ width: 120 }} className="small">{new Date(post.createdAt).toLocaleDateString('en-US')}</span>
+            <div style={{ width: 110, display: 'flex', justifyContent: 'flex-end', gap: 4 }}>
+              <div style={iconActionStyle} onClick={() => toggleStatus(post)} title={post.status === 'published' ? 'Unpublish' : 'Publish'}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>
+              </div>
+              <div style={iconActionStyle} onClick={() => router.push(`/admin/posts/${post._id}`)} title="Edit">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4Z" /></svg>
+              </div>
+              <div style={iconActionDangerStyle} onClick={() => handleDelete(post._id, post.title)} title="Delete">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /></svg>
+              </div>
+            </div>
+          </div>
+        ))}
+        {posts.length === 0 && (
+          <div style={{ padding: 24, textAlign: 'center' }} className="small">No posts match this filter.</div>
+        )}
+        {pagination && pagination.totalPages > 1 && (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 20px' }}>
+            <span className="small">Trang {pagination.page} / {pagination.totalPages}</span>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <div
+                style={{ ...iconActionStyle, opacity: page <= 1 ? 0.4 : 1, cursor: page <= 1 ? 'default' : 'pointer' }}
+                onClick={() => page > 1 && setPage(p => p - 1)}
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="15 18 9 12 15 6" /></svg>
+              </div>
+              <div
+                style={{ ...iconActionStyle, opacity: page >= pagination.totalPages ? 0.4 : 1, cursor: page >= pagination.totalPages ? 'default' : 'pointer' }}
+                onClick={() => page < pagination.totalPages && setPage(p => p + 1)}
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 18 15 12 9 6" /></svg>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

@@ -30,16 +30,22 @@ Menu cuối cùng trong Admin Panel: Dashboard, Posts, Comments, Categories, Men
 
 ## Phase A2 — Post management (hoàn thiện, gộp Tag/Media/SEO vào config bài viết)
 
-*Mục tiêu: dashboard Post hoạt động đúng với API hiện có, mở rộng form để chứa tag, media, SEO ngay trong 1 bài viết — không tách trang riêng.*
+*Mục tiêu: dashboard Post hoạt động đúng với API hiện có, mở rộng form để chứa tag, media, SEO ngay trong 1 bài viết. Post edit tách thành trang riêng theo đúng layout 2 cột của Claude Design mockup (quyết định lại — không dùng modal nữa).*
 
 1. [x] **[FE]** Fix bug: dashboard đang gọi API public (`/api/posts`, chỉ trả published) và expect mảng thô — đổi sang gọi `GET /api/posts/admin` (trả toàn bộ status) và đọc đúng field `data.posts` thay vì coi response là array
 2. [x] **[FE]** Thêm input **Tags** vào form Create/Edit Post (text input, phân cách bởi dấu phẩy — backend đã hỗ trợ mảng string + lowercase/trim)
-3. [ ] **[FE]** Thêm toggle **Status** (draft/published) vào form Create/Edit Post, và nút Publish/Unpublish nhanh ngay trên từng dòng trong bảng danh sách
+3. [x] **[FE]** Thêm toggle **Status** (draft/published) vào form Create/Edit Post, và nút Publish/Unpublish nhanh ngay trên từng dòng trong bảng danh sách
 4. [x] **[BE]** Thêm field `coverImage` (string URL) vào Post model
 5. [x] **[BE]** Endpoint upload ảnh — `POST /api/posts/upload-cover`, dùng `multer`, lưu local disk (`backend/uploads/`, serve static) — Cloudinary sẽ đổi sang lúc deploy thật
-6. [ ] **[FE]** Input upload cover image trong form Post, preview ảnh đã chọn
+6. [x] **[FE]** Input upload cover image trong form Post, preview ảnh đã chọn
 7. [x] **[BE]** Thêm field `seo` (object: `metaTitle`, `metaDescription`) vào Post model
-8. [ ] **[FE]** Thêm 2 input **Meta title** / **Meta description** trong cùng form Post (có thể để trong 1 section thu gọn "SEO settings" của cùng form, không tách trang)
+8. [x] **[FE]** Thêm 2 input **Meta title** / **Meta description** trong cùng form Post (section thu gọn "SEO settings")
+9. [x] **[FE]** Bỏ modal Create/Edit Post — tách thành trang riêng theo layout 2 cột của design (nội dung chính bên trái: Title/Content/SEO; sidebar bên phải: Status/Category/Tags/Cover image)
+10. [x] **[FE]** Pagination cho bảng Posts, dùng `pagination` đã có sẵn từ `GET /api/posts/admin`
+11. [x] **[FE]** Search input trên trang Posts — chỉ UI (ô input hiển thị), chưa nối logic lọc (xem item 13)
+12. [x] **[FE]** Tab Write/Preview cho Content trong trang edit — chỉ UI chuyển tab, chưa render Markdown thật (xem item 14)
+13. [ ] **[FE/BE]** Search function thật — nối logic lọc bài viết theo tiêu đề/nội dung, quyết định client-side filter hay backend `?search=` lúc triển khai
+14. [ ] **[FE]** Markdown rendering thật cho tab Preview (dùng `react-markdown`, có thể dùng chung lib với yêu cầu render Markdown ở trang blog công khai — Phase 3)
 
 ---
 
