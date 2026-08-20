@@ -7,6 +7,7 @@ type Post = {
   _id: string;
   title: string;
   content: string;
+  tags: string[];
   createdAt: string;
 };
 
@@ -18,7 +19,7 @@ type ModalState =
 export default function AdminPosts() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [modal, setModal] = useState<ModalState>(null);
-  const [form, setForm] = useState({ title: '', content: '' });
+  const [form, setForm] = useState({ title: '', content: '', tagsText: '' });
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -29,12 +30,12 @@ export default function AdminPosts() {
   }, []);
 
   const openCreate = () => {
-    setForm({ title: '', content: '' });
+    setForm({ title: '', content: '', tagsText: '' });
     setModal({ mode: 'create' });
   };
 
   const openEdit = (post: Post) => {
-    setForm({ title: post.title, content: post.content });
+    setForm({ title: post.title, content: post.content, tagsText: post.tags.join(', ') });
     setModal({ mode: 'edit', post });
   };
 
@@ -50,11 +51,17 @@ export default function AdminPosts() {
 
     const method = modal?.mode === 'edit' ? 'PUT' : 'POST';
 
+    const payload = {
+      title: form.title,
+      content: form.content,
+      tags: form.tagsText.split(',').map(t => t.trim()).filter(Boolean),
+    };
+
     try {
       const res = await apiFetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form)
+        body: JSON.stringify(payload)
       });
 
       if (res.ok) {
@@ -115,7 +122,12 @@ export default function AdminPosts() {
             <tbody>
               {posts.map(post => (
                 <tr key={post._id} className="border-b">
-                  <td className="p-4">{post.title}</td>
+                  <td className="p-4">
+                    {post.title}
+                    {post.tags.length > 0 && (
+                      <div className="text-xs text-gray-500">{post.tags.join(', ')}</div>
+                    )}
+                  </td>
                   <td className="p-4">{new Date(post.createdAt).toLocaleDateString('en-US')}</td>
                   <td className="p-4">
                     <button
@@ -160,6 +172,13 @@ export default function AdminPosts() {
                 onChange={e => setForm(f => ({ ...f, content: e.target.value }))}
                 className="w-full p-3 border rounded mb-4 h-48 resize-none"
                 required
+              />
+              <input
+                type="text"
+                placeholder="react, css, tips"
+                value={form.tagsText}
+                onChange={e => setForm(f => ({ ...f, tagsText: e.target.value }))}
+                className="w-full p-3 border rounded mb-4"
               />
               <div className="flex justify-end gap-3">
                 <button
