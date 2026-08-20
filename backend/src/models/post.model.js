@@ -44,14 +44,13 @@ const postSchema = new mongoose.Schema({
   }
 });
 
-postSchema.pre('save', function (next) {
+postSchema.pre('save', function () {
   if (!this.slug) {
     this.slug = generateSlug(this.title);
   }
   if (this.tags) {
     this.tags = this.tags.map(tag => tag.trim().toLowerCase()).filter(Boolean);
   }
-  next();
 });
 
 module.exports = mongoose.model('Post', postSchema);
