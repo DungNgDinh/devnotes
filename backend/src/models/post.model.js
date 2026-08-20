@@ -38,6 +38,10 @@ const postSchema = new mongoose.Schema({
     type: String,
     default: ''
   },
+  seo: {
+    metaTitle: { type: String, default: '', trim: true },
+    metaDescription: { type: String, default: '', trim: true },
+  },
   createdAt: {
     type: Date,
     default: Date.now

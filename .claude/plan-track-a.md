@@ -38,7 +38,7 @@ Menu cuối cùng trong Admin Panel: Dashboard, Posts, Comments, Categories, Men
 4. [x] **[BE]** Thêm field `coverImage` (string URL) vào Post model
 5. [x] **[BE]** Endpoint upload ảnh — `POST /api/posts/upload-cover`, dùng `multer`, lưu local disk (`backend/uploads/`, serve static) — Cloudinary sẽ đổi sang lúc deploy thật
 6. [ ] **[FE]** Input upload cover image trong form Post, preview ảnh đã chọn
-7. [ ] **[BE]** Thêm field `seo` (object: `metaTitle`, `metaDescription`) vào Post model
+7. [x] **[BE]** Thêm field `seo` (object: `metaTitle`, `metaDescription`) vào Post model
 8. [ ] **[FE]** Thêm 2 input **Meta title** / **Meta description** trong cùng form Post (có thể để trong 1 section thu gọn "SEO settings" của cùng form, không tách trang)
 
 ---
