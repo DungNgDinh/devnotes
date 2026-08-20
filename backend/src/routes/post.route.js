@@ -7,6 +7,7 @@ const upload = require('../middleware/upload.middleware');
 const {
   getPosts,
   getAdminPosts,
+  getAdminPostById,
   getPostById,
   getPostBySlug,
   createPost,
@@ -17,6 +18,7 @@ const {
 
 router.get('/', getPosts);
 router.get('/admin', authMiddleware, requireRole('admin'), getAdminPosts);
+router.get('/admin/:id', authMiddleware, requireRole('admin'), getAdminPostById);
 router.get('/slug/:slug', getPostBySlug);
 router.get('/:id', getPostById);
 router.post('/', authMiddleware, requireRole('admin'), createPost);

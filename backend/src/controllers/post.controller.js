@@ -34,15 +34,31 @@ exports.getAdminPosts = async (req, res) => {
     const limit = Math.min(50, Math.max(1, parseInt(req.query.limit) || 10));
     const skip = (page - 1) * limit;
 
+    const filter = {};
+    if (['draft', 'published'].includes(req.query.status)) {
+      filter.status = req.query.status;
+    }
+
     const [posts, total] = await Promise.all([
-      Post.find().sort({ createdAt: -1 }).skip(skip).limit(limit),
-      Post.countDocuments(),
+      Post.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit),
+      Post.countDocuments(filter),
     ]);
 
     res.json({
       posts,
       pagination: { total, page, limit, totalPages: Math.ceil(total / limit) },
     });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// GET /api/posts/admin/:id — admin only, any status (draft or published)
+exports.getAdminPostById = async (req, res) => {
+  try {
+    const post = await Post.findById(req.params.id);
+    if (!post) return res.status(404).json({ message: 'Post not found' });
+    res.json(post);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
