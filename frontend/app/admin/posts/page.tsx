@@ -22,9 +22,9 @@ export default function AdminPosts() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    apiFetch(API_ENDPOINTS.POSTS)
+    apiFetch(`${API_ENDPOINTS.POSTS}/admin`)
       .then(res => res.json())
-      .then(data => setPosts(data))
+      .then(data => setPosts(data.posts ?? []))
       .catch(() => {});
   }, []);
 
