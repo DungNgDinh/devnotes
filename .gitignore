@@ -55,6 +55,10 @@ Thumbs.db
 backend/.env
 frontend/.env.local
 
+# Uploaded media (backend/uploads/) — keep the directory, not its contents
+backend/uploads/*
+!backend/uploads/.gitkeep
+
 # Next.js
 .next/
 out/

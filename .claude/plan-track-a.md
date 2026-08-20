@@ -35,8 +35,8 @@ Menu cuối cùng trong Admin Panel: Dashboard, Posts, Comments, Categories, Men
 1. [x] **[FE]** Fix bug: dashboard đang gọi API public (`/api/posts`, chỉ trả published) và expect mảng thô — đổi sang gọi `GET /api/posts/admin` (trả toàn bộ status) và đọc đúng field `data.posts` thay vì coi response là array
 2. [x] **[FE]** Thêm input **Tags** vào form Create/Edit Post (text input, phân cách bởi dấu phẩy — backend đã hỗ trợ mảng string + lowercase/trim)
 3. [ ] **[FE]** Thêm toggle **Status** (draft/published) vào form Create/Edit Post, và nút Publish/Unpublish nhanh ngay trên từng dòng trong bảng danh sách
-4. [ ] **[BE]** Thêm field `coverImage` (string URL) vào Post model
-5. [ ] **[BE]** Endpoint upload ảnh — `POST /api/posts/:id/media` hoặc upload trực tiếp trong payload tạo/sửa post, dùng `multer`, lưu local hoặc Cloudinary (quyết định lúc triển khai)
+4. [x] **[BE]** Thêm field `coverImage` (string URL) vào Post model
+5. [x] **[BE]** Endpoint upload ảnh — `POST /api/posts/upload-cover`, dùng `multer`, lưu local disk (`backend/uploads/`, serve static) — Cloudinary sẽ đổi sang lúc deploy thật
 6. [ ] **[FE]** Input upload cover image trong form Post, preview ảnh đã chọn
 7. [ ] **[BE]** Thêm field `seo` (object: `metaTitle`, `metaDescription`) vào Post model
 8. [ ] **[FE]** Thêm 2 input **Meta title** / **Meta description** trong cùng form Post (có thể để trong 1 section thu gọn "SEO settings" của cùng form, không tách trang)

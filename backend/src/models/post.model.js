@@ -34,6 +34,10 @@ const postSchema = new mongoose.Schema({
     type: [String],
     default: []
   },
+  coverImage: {
+    type: String,
+    default: ''
+  },
   createdAt: {
     type: Date,
     default: Date.now

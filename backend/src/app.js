@@ -17,6 +17,7 @@ app.use(cors({
   credentials: true
 }));
 app.use(express.json());
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
 // Connect MongoDB
 const connectDB = require('./config/db');
