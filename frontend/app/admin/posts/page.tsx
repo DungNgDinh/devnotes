@@ -74,19 +74,28 @@ export default function AdminPosts() {
   const [pagination, setPagination] = useState<Pagination | null>(null);
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
-  // Search chưa nối logic lọc — chỉ hiện UI, xem Phase A2 item 13.
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setDebouncedSearch(search);
+      setPage(1);
+    }, 350);
+    return () => clearTimeout(t);
+  }, [search]);
 
   useEffect(() => {
     const statusQuery = statusFilter === 'all' ? '' : `&status=${statusFilter}`;
-    apiFetch(`${API_ENDPOINTS.POSTS}/admin?page=${page}${statusQuery}`)
+    const searchQuery = debouncedSearch ? `&search=${encodeURIComponent(debouncedSearch)}` : '';
+    apiFetch(`${API_ENDPOINTS.POSTS}/admin?page=${page}${statusQuery}${searchQuery}`)
       .then(res => res.json())
       .then(data => {
         setPosts(data.posts ?? []);
         setPagination(data.pagination ?? null);
       })
       .catch(() => {});
-  }, [page, statusFilter]);
+  }, [page, statusFilter, debouncedSearch]);
 
   const changeFilter = (f: StatusFilter) => {
     setStatusFilter(f);

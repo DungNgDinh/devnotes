@@ -44,7 +44,7 @@ Menu cuối cùng trong Admin Panel: Dashboard, Posts, Comments, Categories, Men
 10. [x] **[FE]** Pagination cho bảng Posts, dùng `pagination` đã có sẵn từ `GET /api/posts/admin`
 11. [x] **[FE]** Search input trên trang Posts — chỉ UI (ô input hiển thị), chưa nối logic lọc (xem item 13)
 12. [x] **[FE]** Tab Write/Preview cho Content trong trang edit — chỉ UI chuyển tab, chưa render Markdown thật (xem item 14)
-13. [ ] **[FE/BE]** Search function thật — nối logic lọc bài viết theo tiêu đề/nội dung, quyết định client-side filter hay backend `?search=` lúc triển khai
+13. [x] **[FE/BE]** Search function thật — backend `?search=` filter theo `title` (regex), hoặc theo `tags` nếu gõ có tiền tố `#` (vd `#react`); frontend debounce ~350ms trước khi gọi API
 14. [ ] **[FE]** Markdown rendering thật cho tab Preview (dùng `react-markdown`, có thể dùng chung lib với yêu cầu render Markdown ở trang blog công khai — Phase 3)
 
 ---

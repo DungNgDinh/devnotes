@@ -1,5 +1,9 @@
 const Post = require('../models/post.model');
 
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 // GET /api/posts — public, published only, paginated
 exports.getPosts = async (req, res) => {
   try {
@@ -37,6 +41,15 @@ exports.getAdminPosts = async (req, res) => {
     const filter = {};
     if (['draft', 'published'].includes(req.query.status)) {
       filter.status = req.query.status;
+    }
+    if (req.query.search) {
+      const search = req.query.search.trim();
+      if (search.startsWith('#')) {
+        const tagQuery = escapeRegex(search.slice(1));
+        if (tagQuery) filter.tags = { $regex: tagQuery, $options: 'i' };
+      } else if (search) {
+        filter.title = { $regex: escapeRegex(search), $options: 'i' };
+      }
     }
 
     const [posts, total] = await Promise.all([
