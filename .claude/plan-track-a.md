@@ -65,8 +65,8 @@ Menu cuối cùng trong Admin Panel: Dashboard, Posts, Comments, Categories, Men
 
 *Mục tiêu: thêm phân loại chính thức (1 bài thuộc 1 category), khác với Tag (nhiều-nhiều, chỉ phục vụ filter).*
 
-1. [ ] **[BE]** Tạo `Category` model — fields: `name`, `slug` (auto từ name)
-2. [ ] **[BE]** `GET /api/categories` (public, danh sách category cho storefront) và `GET/POST/PUT/DELETE /api/admin/categories` (CRUD, admin only)
+1. [x] **[BE]** Tạo `Category` model — fields: `name` (unique), `slug` (auto từ name, không random suffix — khác Post vì category do admin đặt tên cố ý, không kỳ vọng trùng)
+2. [x] **[BE]** `GET /api/categories` (public) và `GET/POST/PUT/DELETE /api/admin/categories` (CRUD, admin only) — duplicate name/slug bắt lỗi Mongo code `11000`, trả `400 { message: 'Category name already exists' }`
 3. [ ] **[BE]** Thêm field `category` (ref `Category`, optional hoặc required — quyết định lúc triển khai) vào Post model
 4. [ ] **[FE]** Trang `/admin/categories` — bảng danh sách + form tạo/sửa/xoá category
 5. [ ] **[FE]** Thêm dropdown chọn **Category** vào form Create/Edit Post (Phase A2 mở rộng nhẹ khi Category đã tồn tại)
