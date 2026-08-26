@@ -51,3 +51,15 @@ exports.updateCommentStatus = async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
+
+// DELETE /api/admin/comments/:id — admin only
+exports.deleteComment = async (req, res) => {
+  try {
+    const comment = await Comment.findByIdAndDelete(req.params.id);
+    if (!comment) return res.status(404).json({ message: 'Comment not found' });
+
+    res.json({ message: 'Deleted successfully' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
