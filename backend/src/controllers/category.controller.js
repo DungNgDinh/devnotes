@@ -1,11 +1,16 @@
 const Category = require('../models/category.model');
+const Post = require('../models/post.model');
 
 // GET /api/categories — public
 // GET /api/admin/categories — admin
 exports.getCategories = async (req, res) => {
   try {
     const categories = await Category.find().sort({ name: 1 });
-    res.json(categories);
+    const withPostCount = await Promise.all(categories.map(async (cat) => ({
+      ...cat.toObject(),
+      postCount: await Post.countDocuments({ category: cat._id }),
+    })));
+    res.json(withPostCount);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -33,6 +38,7 @@ exports.updateCategory = async (req, res) => {
     if (!category) return res.status(404).json({ message: 'Category not found' });
 
     category.name = req.body.name ?? category.name;
+    category.slug = req.body.slug ?? category.slug;
     await category.save();
     res.json(category);
   } catch (err) {
