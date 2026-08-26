@@ -53,11 +53,11 @@ Menu cuối cùng trong Admin Panel: Dashboard, Posts, Comments, Categories, Men
 
 *Mục tiêu: xây mới hoàn toàn (backend chưa có Comment model), phục vụ duyệt/xoá từ Admin Panel.*
 
-1. [ ] **[BE]** Tạo `Comment` model — fields: `postId` (ref Post), `content`, `authorName` hoặc `userId` (nếu reader đã đăng nhập), `status` (`pending`/`approved`/`spam`), `createdAt`
-2. [ ] **[BE]** `GET /api/admin/comments` — danh sách toàn bộ comment mọi status, có filter theo status, phân trang
-3. [ ] **[BE]** `PATCH /api/admin/comments/:id` — đổi status (approve/spam)
-4. [ ] **[BE]** `DELETE /api/admin/comments/:id` — xoá comment, protected bởi `requireRole('admin')`
-5. [ ] **[FE]** Trang `/admin/comments` — bảng danh sách comment, filter theo status, nút Approve/Spam/Delete
+1. [x] **[BE]** Tạo `Comment` model — fields: `postId` (ref Post), `content`, `authorName` hoặc `userId` (nếu reader đã đăng nhập), `status` (`pending`/`approved`/`spam`), `createdAt`
+2. [x] **[BE]** `GET /api/admin/comments` — danh sách toàn bộ comment mọi status, có filter theo status, phân trang (populate `postId` → title/slug, `userId` → username)
+3. [x] **[BE]** `PATCH /api/admin/comments/:id` — đổi status, cho phép cả 3 giá trị `pending`/`approved`/`spam` (không chỉ approve/spam — quyết định lại để hỗ trợ "Unapprove"/restore về pending từ FE)
+4. [x] **[BE]** `DELETE /api/admin/comments/:id` — xoá comment, protected bởi `requireRole('admin')`
+5. [ ] **[FE]** Trang `/admin/comments` — bảng danh sách comment, filter theo status, nút Approve/Spam/Delete (+ Restore to pending nếu status hiện tại là approved/spam)
 6. [ ] Ghi chú: endpoint public để reader gửi comment (`POST /api/posts/:id/comments`) thuộc Track B, chỉ list/quản lý ở đây
 
 ---
