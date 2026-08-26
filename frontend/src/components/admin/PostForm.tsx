@@ -1,8 +1,9 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { API_ENDPOINTS, API_URL } from '@/src/config/api';
 import { apiFetch } from '@/src/lib/apiClient';
+import { Category } from '@/src/components/admin/CategoryForm';
 
 export type Post = {
   _id: string;
@@ -11,6 +12,7 @@ export type Post = {
   status: 'draft' | 'published';
   tags: string[];
   coverImage: string;
+  category: string | null;
   seo: { metaTitle: string; metaDescription: string };
   createdAt: string;
 };
@@ -70,6 +72,8 @@ export default function PostForm({
   const [tagsText, setTagsText] = useState(initialPost?.tags.join(', ') ?? '');
   const [status, setStatus] = useState<'draft' | 'published'>(initialPost?.status ?? 'draft');
   const [coverImage, setCoverImage] = useState(initialPost?.coverImage ?? '');
+  const [category, setCategory] = useState(initialPost?.category ?? '');
+  const [categories, setCategories] = useState<Category[]>([]);
   const [metaTitle, setMetaTitle] = useState(initialPost?.seo.metaTitle ?? '');
   const [metaDescription, setMetaDescription] = useState(initialPost?.seo.metaDescription ?? '');
 
@@ -77,6 +81,13 @@ export default function PostForm({
   const [seoOpen, setSeoOpen] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    apiFetch(API_ENDPOINTS.ADMIN.CATEGORIES)
+      .then(res => res.json())
+      .then(data => setCategories(data ?? []))
+      .catch(() => {});
+  }, []);
 
   const handleCoverChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -112,6 +123,7 @@ export default function PostForm({
       status,
       tags: tagsText.split(',').map(t => t.trim()).filter(Boolean),
       coverImage,
+      category: category || null,
       seo: { metaTitle, metaDescription },
     };
 
@@ -241,6 +253,16 @@ export default function PostForm({
               <div style={optBtnStyle(status === 'draft')} onClick={() => setStatus('draft')}>Draft</div>
               <div style={optBtnStyle(status === 'published')} onClick={() => setStatus('published')}>Published</div>
             </div>
+          </div>
+
+          <div style={cardStyle}>
+            <span className="label" style={fieldLabelStyle}>Category</span>
+            <select value={category} onChange={e => setCategory(e.target.value)} style={inputStyle}>
+              <option value="">No category</option>
+              {categories.map(cat => (
+                <option key={cat._id} value={cat._id}>{cat.name}</option>
+              ))}
+            </select>
           </div>
 
           <div style={cardStyle}>
