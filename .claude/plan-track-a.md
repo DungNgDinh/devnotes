@@ -57,7 +57,7 @@ Menu cuối cùng trong Admin Panel: Dashboard, Posts, Comments, Categories, Men
 2. [x] **[BE]** `GET /api/admin/comments` — danh sách toàn bộ comment mọi status, có filter theo status, phân trang (populate `postId` → title/slug, `userId` → username)
 3. [x] **[BE]** `PATCH /api/admin/comments/:id` — đổi status, cho phép cả 3 giá trị `pending`/`approved`/`spam` (không chỉ approve/spam — quyết định lại để hỗ trợ "Unapprove"/restore về pending từ FE)
 4. [x] **[BE]** `DELETE /api/admin/comments/:id` — xoá comment, protected bởi `requireRole('admin')`
-5. [ ] **[FE]** Trang `/admin/comments` — bảng danh sách comment, filter theo status, nút Approve/Spam/Delete (+ Restore to pending nếu status hiện tại là approved/spam)
+5. [x] **[FE]** Trang `/admin/comments` (list) + `/admin/comments/[id]` (detail) — filter theo status, nút Approve/Restore to pending/Spam/Delete, theo đúng design mới nhất (Claude Design "Devnotes" project). Phát sinh thêm `GET /api/admin/comments/:id` ở BE để phục vụ trang detail.
 6. [ ] Ghi chú: endpoint public để reader gửi comment (`POST /api/posts/:id/comments`) thuộc Track B, chỉ list/quản lý ở đây
 
 ---

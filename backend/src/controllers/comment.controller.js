@@ -31,6 +31,20 @@ exports.getAdminComments = async (req, res) => {
   }
 };
 
+// GET /api/admin/comments/:id — admin only
+exports.getAdminCommentById = async (req, res) => {
+  try {
+    const comment = await Comment.findById(req.params.id)
+      .populate('postId', 'title slug')
+      .populate('userId', 'username');
+    if (!comment) return res.status(404).json({ message: 'Comment not found' });
+
+    res.json(comment);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
 // PATCH /api/admin/comments/:id — admin only, update status (approve/spam/restore to pending)
 exports.updateCommentStatus = async (req, res) => {
   try {
