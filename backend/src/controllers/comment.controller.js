@@ -30,3 +30,24 @@ exports.getAdminComments = async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
+
+// PATCH /api/admin/comments/:id — admin only, update status (approve/spam)
+exports.updateCommentStatus = async (req, res) => {
+  try {
+    const { status } = req.body;
+    if (!['approved', 'spam'].includes(status)) {
+      return res.status(400).json({ message: 'Invalid status' });
+    }
+
+    const comment = await Comment.findByIdAndUpdate(
+      req.params.id,
+      { status },
+      { new: true }
+    );
+    if (!comment) return res.status(404).json({ message: 'Comment not found' });
+
+    res.json(comment);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
