@@ -102,8 +102,8 @@ exports.getPostBySlug = async (req, res) => {
 // POST /api/posts
 exports.createPost = async (req, res) => {
   try {
-    const { title, content, status, tags, coverImage, seo } = req.body;
-    const post = new Post({ title, content, status, tags, coverImage, seo });
+    const { title, content, status, tags, coverImage, seo, category } = req.body;
+    const post = new Post({ title, content, status, tags, coverImage, seo, category });
     await post.save();
     res.status(201).json(post);
   } catch (err) {
@@ -114,7 +114,7 @@ exports.createPost = async (req, res) => {
 // PUT /api/posts/:id
 exports.updatePost = async (req, res) => {
   try {
-    const { title, content, status, tags, coverImage, seo } = req.body;
+    const { title, content, status, tags, coverImage, seo, category } = req.body;
     const post = await Post.findById(req.params.id);
     if (!post) return res.status(404).json({ message: 'Post not found' });
 
@@ -123,6 +123,7 @@ exports.updatePost = async (req, res) => {
     post.status = status ?? post.status;
     post.tags = tags ?? post.tags;
     post.coverImage = coverImage ?? post.coverImage;
+    post.category = category ?? post.category;
     if (seo) {
       post.seo.metaTitle = seo.metaTitle ?? post.seo.metaTitle;
       post.seo.metaDescription = seo.metaDescription ?? post.seo.metaDescription;
