@@ -31,11 +31,11 @@ exports.getAdminComments = async (req, res) => {
   }
 };
 
-// PATCH /api/admin/comments/:id — admin only, update status (approve/spam)
+// PATCH /api/admin/comments/:id — admin only, update status (approve/spam/restore to pending)
 exports.updateCommentStatus = async (req, res) => {
   try {
     const { status } = req.body;
-    if (!['approved', 'spam'].includes(status)) {
+    if (!['pending', 'approved', 'spam'].includes(status)) {
       return res.status(400).json({ message: 'Invalid status' });
     }
 
