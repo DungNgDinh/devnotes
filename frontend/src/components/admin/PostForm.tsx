@@ -87,7 +87,7 @@ export default function PostForm({
     formData.append('coverImage', file);
 
     try {
-      const res = await apiFetch(`${API_ENDPOINTS.POSTS}/upload-cover`, {
+      const res = await apiFetch(`${API_ENDPOINTS.ADMIN.POSTS}/upload-cover`, {
         method: 'POST',
         body: formData,
       });
@@ -115,7 +115,7 @@ export default function PostForm({
       seo: { metaTitle, metaDescription },
     };
 
-    const url = mode === 'edit' ? `${API_ENDPOINTS.POSTS}/${initialPost!._id}` : API_ENDPOINTS.POSTS;
+    const url = mode === 'edit' ? `${API_ENDPOINTS.ADMIN.POSTS}/${initialPost!._id}` : API_ENDPOINTS.ADMIN.POSTS;
     const method = mode === 'edit' ? 'PUT' : 'POST';
 
     try {

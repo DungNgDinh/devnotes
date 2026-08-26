@@ -71,7 +71,7 @@ export default function AdminDashboard() {
       .then(data => setStats(data))
       .catch(() => {});
 
-    apiFetch(`${API_ENDPOINTS.POSTS}/admin?limit=5`)
+    apiFetch(`${API_ENDPOINTS.ADMIN.POSTS}?limit=5`)
       .then(res => res.json())
       .then(data => setRecentPosts(data.posts ?? []))
       .catch(() => {});

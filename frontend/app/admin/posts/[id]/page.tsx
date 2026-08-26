@@ -12,7 +12,7 @@ export default function EditPostPage() {
   const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
-    apiFetch(`${API_ENDPOINTS.POSTS}/admin/${id}`)
+    apiFetch(`${API_ENDPOINTS.ADMIN.POSTS}/${id}`)
       .then(res => {
         if (!res.ok) throw new Error('Not found');
         return res.json();

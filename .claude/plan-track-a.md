@@ -68,8 +68,9 @@ Menu cuối cùng trong Admin Panel: Dashboard, Posts, Comments, Categories, Men
 1. [x] **[BE]** Tạo `Category` model — fields: `name` (unique), `slug` (auto từ name, không random suffix — khác Post vì category do admin đặt tên cố ý, không kỳ vọng trùng)
 2. [x] **[BE]** `GET /api/categories` (public) và `GET/POST/PUT/DELETE /api/admin/categories` (CRUD, admin only) — duplicate name/slug bắt lỗi Mongo code `11000`, trả `400 { message: 'Category name already exists' }`
 3. [x] **[BE]** Thêm field `category` (ref `Category`, optional — `default: null`, tránh vỡ validation cho post cũ chưa gán category) vào Post model, wiring vào `createPost`/`updatePost`
-4. [ ] **[FE]** Trang `/admin/categories` — bảng danh sách + form tạo/sửa/xoá category
-5. [ ] **[FE]** Thêm dropdown chọn **Category** vào form Create/Edit Post (Phase A2 mở rộng nhẹ khi Category đã tồn tại)
+4. [x] **[BE][FE]** Đồng bộ lại route Post: tách toàn bộ route admin-only (`GET /admin`, `GET /admin/:id`, `POST /`, `POST /upload-cover`, `PUT /:id`, `DELETE /:id`) từ `post.route.js` sang `admin.route.js`, đổi path sang `/api/admin/posts*`. `post.route.js` chỉ còn giữ route public: `GET /`, `GET /slug/:slug`, `GET /:id`. FE: thêm `API_ENDPOINTS.ADMIN.POSTS`, cập nhật `admin/dashboard/page.tsx`, `admin/posts/page.tsx`, `admin/posts/[id]/page.tsx`, `components/admin/PostForm.tsx` sang endpoint mới — `tsc --noEmit` pass, không còn chỗ nào gọi path `/admin` cũ.
+5. [ ] **[FE]** Trang `/admin/categories` — bảng danh sách + form tạo/sửa/xoá category
+6. [ ] **[FE]** Thêm dropdown chọn **Category** vào form Create/Edit Post (Phase A2 mở rộng nhẹ khi Category đã tồn tại)
 
 ---
 

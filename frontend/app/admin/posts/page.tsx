@@ -88,7 +88,7 @@ export default function AdminPosts() {
   useEffect(() => {
     const statusQuery = statusFilter === 'all' ? '' : `&status=${statusFilter}`;
     const searchQuery = debouncedSearch ? `&search=${encodeURIComponent(debouncedSearch)}` : '';
-    apiFetch(`${API_ENDPOINTS.POSTS}/admin?page=${page}${statusQuery}${searchQuery}`)
+    apiFetch(`${API_ENDPOINTS.ADMIN.POSTS}?page=${page}${statusQuery}${searchQuery}`)
       .then(res => res.json())
       .then(data => {
         setPosts(data.posts ?? []);
@@ -105,7 +105,7 @@ export default function AdminPosts() {
   const toggleStatus = async (post: Post) => {
     const newStatus = post.status === 'published' ? 'draft' : 'published';
     try {
-      const res = await apiFetch(`${API_ENDPOINTS.POSTS}/${post._id}`, {
+      const res = await apiFetch(`${API_ENDPOINTS.ADMIN.POSTS}/${post._id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus }),
@@ -122,7 +122,7 @@ export default function AdminPosts() {
     if (!confirm(`Are you sure you want to delete "${title}"?`)) return;
 
     try {
-      const res = await apiFetch(`${API_ENDPOINTS.POSTS}/${id}`, { method: 'DELETE' });
+      const res = await apiFetch(`${API_ENDPOINTS.ADMIN.POSTS}/${id}`, { method: 'DELETE' });
       if (res.ok) {
         setPosts(prev => prev.filter(p => p._id !== id));
       } else {

@@ -11,6 +11,7 @@ export const API_ENDPOINTS = {
   ADMIN: {
     STATS: `${API_URL}/api/admin/stats`,
     COMMENTS: `${API_URL}/api/admin/comments`,
+    POSTS: `${API_URL}/api/admin/posts`,
   },
 };
 
