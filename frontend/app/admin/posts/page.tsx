@@ -9,6 +9,7 @@ type Post = {
   title: string;
   tags: string[];
   status: 'draft' | 'published';
+  category: { _id: string; name: string; slug: string } | null;
   createdAt: string;
 };
 
@@ -176,6 +177,7 @@ export default function AdminPosts() {
               <div style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{post.title}</div>
               {post.tags.length > 0 && <div className="small">{post.tags.join(', ')}</div>}
             </div>
+            <span style={{ width: 130 }} className="small">{post.category?.name ?? '—'}</span>
             <span style={{ width: 110 }}><span style={badgeStyle(post.status)}>{post.status}</span></span>
             <span style={{ width: 120 }} className="small">{new Date(post.createdAt).toLocaleDateString('en-US')}</span>
             <div style={{ width: 110, display: 'flex', justifyContent: 'flex-end', gap: 4 }}>
