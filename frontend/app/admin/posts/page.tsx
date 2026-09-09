@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { API_ENDPOINTS } from '@/src/config/api';
 import { apiFetch } from '@/src/lib/apiClient';
+import { Category } from '@/src/components/admin/CategoryForm';
 
 type Post = {
   _id: string;
@@ -77,6 +78,8 @@ export default function AdminPosts() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [categoryFilter, setCategoryFilter] = useState('');
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -87,16 +90,24 @@ export default function AdminPosts() {
   }, [search]);
 
   useEffect(() => {
+    apiFetch(API_ENDPOINTS.ADMIN.CATEGORIES)
+      .then(res => res.json())
+      .then(data => setCategories(data ?? []))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
     const statusQuery = statusFilter === 'all' ? '' : `&status=${statusFilter}`;
     const searchQuery = debouncedSearch ? `&search=${encodeURIComponent(debouncedSearch)}` : '';
-    apiFetch(`${API_ENDPOINTS.ADMIN.POSTS}?page=${page}${statusQuery}${searchQuery}`)
+    const categoryQuery = categoryFilter ? `&category=${categoryFilter}` : '';
+    apiFetch(`${API_ENDPOINTS.ADMIN.POSTS}?page=${page}${statusQuery}${searchQuery}${categoryQuery}`)
       .then(res => res.json())
       .then(data => {
         setPosts(data.posts ?? []);
         setPagination(data.pagination ?? null);
       })
       .catch(() => {});
-  }, [page, statusFilter, debouncedSearch]);
+  }, [page, statusFilter, debouncedSearch, categoryFilter]);
 
   const changeFilter = (f: StatusFilter) => {
     setStatusFilter(f);
@@ -158,16 +169,31 @@ export default function AdminPosts() {
           <div style={filterBtnStyle(statusFilter === 'published')} onClick={() => changeFilter('published')}>Published</div>
           <div style={filterBtnStyle(statusFilter === 'draft')} onClick={() => changeFilter('draft')}>Draft</div>
         </div>
-        <input
-          type="text"
-          placeholder="Search posts…"
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          style={{
-            border: '1px solid var(--border)', borderRadius: 'var(--r-3)', padding: '8px 12px',
-            fontSize: 14, background: 'var(--bg)', color: 'var(--fg)', width: 220,
-          }}
-        />
+        <div style={{ display: 'flex', gap: 8 }}>
+          <select
+            value={categoryFilter}
+            onChange={e => { setCategoryFilter(e.target.value); setPage(1); }}
+            style={{
+              border: '1px solid var(--border)', borderRadius: 'var(--r-3)', padding: '8px 12px',
+              fontSize: 14, background: 'var(--bg)', color: 'var(--fg)',
+            }}
+          >
+            <option value="">All categories</option>
+            {categories.map(cat => (
+              <option key={cat._id} value={cat._id}>{cat.name}</option>
+            ))}
+          </select>
+          <input
+            type="text"
+            placeholder="Search posts…"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            style={{
+              border: '1px solid var(--border)', borderRadius: 'var(--r-3)', padding: '8px 12px',
+              fontSize: 14, background: 'var(--bg)', color: 'var(--fg)', width: 220,
+            }}
+          />
+        </div>
       </div>
 
       <div style={tableWrapStyle}>

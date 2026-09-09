@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const Post = require('../models/post.model');
 
 function escapeRegex(str) {
@@ -50,6 +51,9 @@ exports.getAdminPosts = async (req, res) => {
       } else if (search) {
         filter.title = { $regex: escapeRegex(search), $options: 'i' };
       }
+    }
+    if (req.query.category && mongoose.Types.ObjectId.isValid(req.query.category)) {
+      filter.category = req.query.category;
     }
 
     const [posts, total] = await Promise.all([
