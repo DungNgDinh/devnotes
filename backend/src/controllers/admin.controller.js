@@ -1,14 +1,18 @@
 const Post = require('../models/post.model');
 const User = require('../models/user.model');
+const Comment = require('../models/comment.model');
 
 // GET /api/admin/stats — admin only
 exports.getStats = async (req, res) => {
   try {
-    const [draftPosts, publishedPosts, adminUsers, readerUsers] = await Promise.all([
+    const [draftPosts, publishedPosts, adminUsers, readerUsers, pendingComments, approvedComments, spamComments] = await Promise.all([
       Post.countDocuments({ status: 'draft' }),
       Post.countDocuments({ status: 'published' }),
       User.countDocuments({ role: 'admin' }),
       User.countDocuments({ role: 'reader' }),
+      Comment.countDocuments({ status: 'pending' }),
+      Comment.countDocuments({ status: 'approved' }),
+      Comment.countDocuments({ status: 'spam' }),
     ]);
 
     res.json({
@@ -17,8 +21,11 @@ exports.getStats = async (req, res) => {
         published: publishedPosts,
         total: draftPosts + publishedPosts,
       },
-      // Comment model doesn't exist yet (Phase A3) — placeholder until then
-      comments: { pending: 0, approved: 0, total: 0 },
+      comments: {
+        pending: pendingComments,
+        approved: approvedComments,
+        total: pendingComments + approvedComments + spamComments,
+      },
       users: {
         admins: adminUsers,
         readers: readerUsers,
