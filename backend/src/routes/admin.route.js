@@ -6,7 +6,7 @@ const upload = require('../middleware/upload.middleware');
 const { getStats } = require('../controllers/admin.controller');
 const { getAdminComments, getAdminCommentById, updateCommentStatus, deleteComment } = require('../controllers/comment.controller');
 const { getCategories, createCategory, updateCategory, deleteCategory } = require('../controllers/category.controller');
-const { getMenu, createMenuItem, updateMenuItem, deleteMenuItem } = require('../controllers/menuItem.controller');
+const { getMenu, createMenuItem, updateMenuItem, deleteMenuItem, reorderMenuItems } = require('../controllers/menuItem.controller');
 const {
   getAdminPosts,
   getAdminPostById,
@@ -29,6 +29,7 @@ router.delete('/categories/:id', authMiddleware, requireRole('admin'), deleteCat
 
 router.get('/menu', authMiddleware, requireRole('admin'), getMenu);
 router.post('/menu', authMiddleware, requireRole('admin'), createMenuItem);
+router.patch('/menu/reorder', authMiddleware, requireRole('admin'), reorderMenuItems);
 router.put('/menu/:id', authMiddleware, requireRole('admin'), updateMenuItem);
 router.delete('/menu/:id', authMiddleware, requireRole('admin'), deleteMenuItem);
 
