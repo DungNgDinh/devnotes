@@ -80,7 +80,7 @@ Menu cuối cùng trong Admin Panel: Dashboard, Posts, Comments, Categories, Men
 
 *Mục tiêu: cho phép admin cấu hình menu điều hướng hiển thị ở Storefront mà không cần sửa code.*
 
-1. [ ] **[BE]** Tạo `MenuItem` model — fields: `label`, `url` (hoặc `linkType` + `refId` nếu muốn trỏ tới Category/Post cụ thể), `order` (số thứ tự hiển thị), `parentId` (optional, nếu cần menu con)
+1. [x] **[BE]** Tạo `MenuItem` model — fields: `label`, `url` (hoặc `linkType` + `refId` nếu muốn trỏ tới Category/Post cụ thể), `order` (số thứ tự hiển thị), `parentId` (optional, nếu cần menu con)
 2. [ ] **[BE]** `GET /api/menu` (public, cho storefront lấy menu hiển thị) và `GET/POST/PUT/DELETE /api/admin/menu` (CRUD, admin only)
 3. [ ] **[FE]** Trang `/admin/menu` — danh sách menu item, thêm/sửa/xoá, sắp xếp thứ tự (kéo-thả hoặc input số order đơn giản trước)
 
