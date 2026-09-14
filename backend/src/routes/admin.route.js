@@ -8,6 +8,7 @@ const { getAdminComments, getAdminCommentById, updateCommentStatus, deleteCommen
 const { getCategories, createCategory, updateCategory, deleteCategory } = require('../controllers/category.controller');
 const { getMenu, createMenuItem, updateMenuItem, deleteMenuItem, reorderMenuItems } = require('../controllers/menuItem.controller');
 const { getAdminUsers, getUserById, updateUser, deleteUser } = require('../controllers/user.controller');
+const { updateSettings, uploadLogo } = require('../controllers/siteSetting.controller');
 const {
   getAdminPosts,
   getAdminPostById,
@@ -44,5 +45,8 @@ router.post('/posts', authMiddleware, requireRole('admin'), createPost);
 router.post('/posts/upload-cover', authMiddleware, requireRole('admin'), upload.uploadCoverImage, uploadCover);
 router.put('/posts/:id', authMiddleware, requireRole('admin'), updatePost);
 router.delete('/posts/:id', authMiddleware, requireRole('admin'), deletePost);
+
+router.put('/settings', authMiddleware, requireRole('admin'), updateSettings);
+router.post('/settings/upload-logo', authMiddleware, requireRole('admin'), upload.uploadLogoImage, uploadLogo);
 
 module.exports = router;

@@ -33,3 +33,10 @@ module.exports.uploadCoverImage = (req, res, next) => {
     next();
   });
 };
+
+module.exports.uploadLogoImage = (req, res, next) => {
+  upload.single('logo')(req, res, (err) => {
+    if (err) return res.status(400).json({ message: err.message });
+    next();
+  });
+};

@@ -101,8 +101,8 @@ Menu cuối cùng trong Admin Panel: Dashboard, Posts, Comments, Categories, Men
 
 *Mục tiêu: các cấu hình chung của site, quản lý tập trung thay vì hardcode trong frontend.*
 
-1. [ ] **[BE]** Tạo `SiteSetting` model (singleton document) — fields gợi ý: `siteName`, `siteDescription`, `logoUrl`, `socialLinks` (object: facebook/twitter/...)
-2. [ ] **[BE]** `GET /api/settings` (public, cho storefront đọc) và `PUT /api/admin/settings` (admin only, update)
+1. [x] **[BE]** Tạo `SiteSetting` model (singleton document) — fields: `siteName`, `siteDescription`, `logoUrl`, `socialLinks` (facebook/twitter/instagram), `theme.light`/`theme.dark` (bg/headerBg/text/border, default theo Bloom & Co. palette)
+2. [x] **[BE]** `GET /api/settings` (public, cho storefront đọc) và `PUT /api/admin/settings` (admin only, update, upsert singleton). Bổ sung `POST /api/admin/settings/upload-logo` (admin only, multer, trả `{ url }` giống cơ chế `upload-cover` của Post)
 3. [ ] **[FE]** Trang `/admin/settings` — form cập nhật các field trên
 
 ---

@@ -9,6 +9,7 @@ const authRoute = require('./routes/auth.route');
 const adminRoute = require('./routes/admin.route');
 const categoryRoute = require('./routes/category.route');
 const menuRoute = require('./routes/menu.route');
+const settingsRoute = require('./routes/settings.route');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -31,6 +32,7 @@ app.use('/api/auth', authRoute);
 app.use('/api/admin', adminRoute);
 app.use('/api/categories', categoryRoute);
 app.use('/api/menu', menuRoute);
+app.use('/api/settings', settingsRoute);
 
 // Root route
 app.get('/', (req, res) => res.send('Backend with MongoDB is running 🚀'));
