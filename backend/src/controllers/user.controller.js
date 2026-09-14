@@ -25,3 +25,31 @@ exports.getAdminUsers = async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
+
+// PATCH /api/admin/users/:id — admin only
+exports.updateUser = async (req, res) => {
+  try {
+    const { role, isActive } = req.body;
+
+    if (role !== undefined && !['admin', 'reader'].includes(role)) {
+      return res.status(400).json({ message: 'Invalid role' });
+    }
+
+    const isSelf = req.params.id === req.user.userId;
+    if (isSelf && ((role !== undefined && role !== 'admin') || isActive === false)) {
+      return res.status(400).json({ message: 'Cannot modify your own account' });
+    }
+
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+
+    if (role !== undefined) user.role = role;
+    if (isActive !== undefined) user.isActive = isActive;
+    await user.save();
+
+    const { password, ...safeUser } = user.toObject();
+    res.json(safeUser);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};

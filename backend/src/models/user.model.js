@@ -17,6 +17,10 @@ const userSchema = new mongoose.Schema({
     type: String,
     enum: ['admin', 'reader'],
     default: 'reader'
+  },
+  isActive: {
+    type: Boolean,
+    default: true
   }
 }, { timestamps: true });
 

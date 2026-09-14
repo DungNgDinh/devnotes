@@ -26,6 +26,9 @@ router.post('/login', async (req, res) => {
     if (!user || !(await user.comparePassword(password))) {
       return res.status(401).json({ message: 'Invalid username or password' });
     }
+    if (!user.isActive) {
+      return res.status(403).json({ message: 'Account is locked' });
+    }
 
     const token = jwt.sign({ userId: user._id, role: user.role }, process.env.JWT_SECRET || 'secret_key_blog', { expiresIn: '7d' });
     res.json({ token });
