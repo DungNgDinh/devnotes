@@ -16,17 +16,19 @@ The frontend communicates with the backend via `NEXT_PUBLIC_API_URL` (defaults t
 backend/src/
   app.js                          # Express app + route registration
   config/db.js                    # MongoDB connection
-  models/                         # Mongoose schemas (User, Post, Comment, Category)
-  controllers/                    # Route handlers (admin, category, comment, post)
+  models/                         # Mongoose schemas: User, Post, Comment, Category, MenuItem, SiteSetting
+  controllers/                    # Route handlers: admin, category, comment, post, user, menuItem, siteSetting
   routes/
-    auth.route.js
+    auth.route.js                 # register/login/logout
     post.route.js                 # public post routes only (list/slug/:id)
     category.route.js             # public category list
-    admin.route.js                # every /api/admin/* route: stats, posts, comments, categories (all admin-only)
+    menu.route.js                 # public menu list
+    settings.route.js             # public site settings (GET only)
+    admin.route.js                # every /api/admin/* route: stats, posts, comments, categories, menu, users, settings (all admin-only)
   middleware/
     auth.middleware.js            # JWT verification, checks token blacklist
     requireRole.middleware.js     # requireRole('admin') — reads req.user.role, 403 on mismatch
-    upload.middleware.js          # multer config for cover image upload
+    upload.middleware.js          # multer config: uploadCoverImage (posts), uploadLogoImage (settings)
   utils/tokenBlacklist.js         # In-memory revoked-token set, used by /auth/logout
 backend/scripts/createAdmin.js    # One-off script to create an admin user directly via Mongoose
 ```
@@ -41,7 +43,10 @@ frontend/app/
   admin/dashboard/                # Stats cards + recent posts overview
   admin/posts/                    # Post list (page.tsx), new/ and [id]/ edit pages (both render PostForm)
   admin/comments/                 # Comment list (page.tsx) + [id]/ detail page
-  admin/categories/                # Category list (page.tsx), new/ and [id]/ form pages (both render CategoryForm)
+  admin/categories/               # Category list (page.tsx), new/ and [id]/ form pages (both render CategoryForm)
+  admin/menu/                     # Menu list (page.tsx, drag-to-reorder), new/ and [id]/ form pages (both render MenuItemForm)
+  admin/users/                    # User list (page.tsx) + [id]/ edit page (role, active/locked, password reset)
+  admin/settings/                 # Site settings page (site info, social links, logo upload, theme colors)
 frontend/src/
   config/api.ts                   # API_URL + API_ENDPOINTS
   lib/apiClient.ts                # apiFetch() — attaches JWT, redirects to /admin/login on 401
@@ -49,19 +54,22 @@ frontend/src/
   components/admin/AdminSidebar.tsx  # Nav: Dashboard, Posts, Comments, Categories, Menu, Users, Settings
   components/admin/PostForm.tsx      # Shared create/edit form for Posts
   components/admin/CategoryForm.tsx  # Shared create/edit form for Categories
+  components/admin/MenuItemForm.tsx  # Shared create/edit form for Menu items
 ```
 
 ### API endpoints
 | Method | Path | Auth | Notes |
 |--------|------|------|-------|
 | POST | `/api/auth/register` | Public | Always creates `role: 'reader'`; role is never taken from the client |
-| POST | `/api/auth/login` | Public | Returns JWT with `{ userId, role }` payload |
+| POST | `/api/auth/login` | Public | Returns JWT with `{ userId, role }` payload; `403` if `isActive` is false |
 | POST | `/api/auth/logout` | JWT required | Adds token to the in-memory blacklist |
 | GET | `/api/posts` | Public | Published only, paginated (`?page=&limit=`), tag filter (`?tag=a,b`, OR logic) |
 | GET | `/api/posts/slug/:slug` | Public | Published only |
 | GET | `/api/posts/:id` | Public | Published only |
 | GET | `/api/categories` | Public | Full list, sorted by name, includes `postCount` per category |
-| GET | `/api/admin/stats` | JWT + `role: admin` | Post/comment/user counts for the dashboard |
+| GET | `/api/menu` | Public | Full menu tree, sorted by `order`, `parentId` populated with `label` |
+| GET | `/api/settings` | Public | Site info, social links, theme colors (returns schema defaults if no document exists yet) |
+| GET | `/api/admin/stats` | JWT + `role: admin` | Post (draft/published), comment (pending/approved/spam), user (admin/reader) counts for the dashboard |
 | GET | `/api/admin/posts` | JWT + `role: admin` | All statuses, paginated, `?status=`, `?search=` (title regex, or `#tag` for tag regex) |
 | GET | `/api/admin/posts/:id` | JWT + `role: admin` | Any status |
 | POST | `/api/admin/posts` | JWT + `role: admin` | Body: `title, content, status, tags, coverImage, category, seo` |
@@ -76,6 +84,17 @@ frontend/src/
 | POST | `/api/admin/categories` | JWT + `role: admin` | Body: `{ name }`; duplicate name/slug → `400` |
 | PUT | `/api/admin/categories/:id` | JWT + `role: admin` | Body: `{ name, slug }` |
 | DELETE | `/api/admin/categories/:id` | JWT + `role: admin` | |
+| GET | `/api/admin/menu` | JWT + `role: admin` | Same as public `/api/menu`, admin-gated |
+| POST | `/api/admin/menu` | JWT + `role: admin` | Body: `{ label, url, order, parentId }` |
+| PATCH | `/api/admin/menu/reorder` | JWT + `role: admin` | Body: `{ items: [{ id, order }] }`, bulk-updates `order` |
+| PUT | `/api/admin/menu/:id` | JWT + `role: admin` | Body: `{ label, url, order, parentId }`, partial update |
+| DELETE | `/api/admin/menu/:id` | JWT + `role: admin` | |
+| GET | `/api/admin/users` | JWT + `role: admin` | Paginated (`?page=&limit=`), password excluded |
+| GET | `/api/admin/users/:id` | JWT + `role: admin` | Password excluded |
+| PATCH | `/api/admin/users/:id` | JWT + `role: admin` | Body: `{ role?, isActive?, password? }`; an admin cannot demote or deactivate their own account |
+| DELETE | `/api/admin/users/:id` | JWT + `role: admin` | An admin cannot delete their own account |
+| PUT | `/api/admin/settings` | JWT + `role: admin` | Body: any subset of the `SiteSetting` schema; upserts the single settings document |
+| POST | `/api/admin/settings/upload-logo` | JWT + `role: admin` | `multipart/form-data`, field `logo`, stored under `backend/uploads/` |
 
 ## Development
 
@@ -128,9 +147,9 @@ Requires claude.ai login with access to the project — not viewable by anyone w
 ## Roadmap
 
 Work is planned in `.claude/plan.md` (overall phased roadmap) plus three parallel tracks with their own detailed plans:
-- `.claude/plan-track-a.md` — Admin Panel (`/admin/*`), current focus
-- `.claude/plan-track-b.md` — Storefront (not started alongside Track A per current decision)
-- `.claude/plan-track-c.md` — pending, not yet planned in detail
+- `.claude/plan-track-a.md` — Admin Panel (`/admin/*`). Phases A0–A7 are all complete (shell, dashboard, posts, comments, categories, menu, users, settings).
+- `.claude/plan-track-b.md` — Storefront. Not started yet; depends on the Track A models/APIs (Category, MenuItem, SiteSetting, Comment), which are now in place.
+- `.claude/plan-track-c.md` — Backlog of future ideas (e.g. scheduled publishing), not yet planned in technical detail.
 
 ## Commit convention
 
@@ -147,5 +166,3 @@ Examples:
 ## Known gaps
 
 - Homepage (`app/page.tsx`) still expects `GET /api/posts` to return a raw array; the endpoint returns `{ posts, pagination }`, so the post list silently renders empty (Track B/storefront scope, not fixed yet)
-- `GET /api/admin/stats` (`admin.controller.js`) still hardcodes `comments: { pending: 0, approved: 0, total: 0 }` — a stale placeholder from before the Comment model existed (Phase A3); dashboard now shows wrong comment counts
-- No `MenuItem` or `SiteSetting` models yet, and no admin endpoints for Users beyond register/login — sidebar links to `/admin/menu`, `/admin/users`, `/admin/settings` but none of those pages/APIs exist (Track A Phases A5–A7)
