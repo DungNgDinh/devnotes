@@ -7,6 +7,7 @@ const { getStats } = require('../controllers/admin.controller');
 const { getAdminComments, getAdminCommentById, updateCommentStatus, deleteComment } = require('../controllers/comment.controller');
 const { getCategories, createCategory, updateCategory, deleteCategory } = require('../controllers/category.controller');
 const { getMenu, createMenuItem, updateMenuItem, deleteMenuItem, reorderMenuItems } = require('../controllers/menuItem.controller');
+const { getAdminUsers } = require('../controllers/user.controller');
 const {
   getAdminPosts,
   getAdminPostById,
@@ -17,6 +18,7 @@ const {
 } = require('../controllers/post.controller');
 
 router.get('/stats', authMiddleware, requireRole('admin'), getStats);
+router.get('/users', authMiddleware, requireRole('admin'), getAdminUsers);
 router.get('/comments', authMiddleware, requireRole('admin'), getAdminComments);
 router.get('/comments/:id', authMiddleware, requireRole('admin'), getAdminCommentById);
 router.patch('/comments/:id', authMiddleware, requireRole('admin'), updateCommentStatus);
