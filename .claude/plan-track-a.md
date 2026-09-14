@@ -93,7 +93,7 @@ Menu cuối cùng trong Admin Panel: Dashboard, Posts, Comments, Categories, Men
 1. [x] **[BE]** `GET /api/admin/users` — danh sách user (ẩn password), phân trang
 2. [x] **[BE]** `PATCH /api/admin/users/:id` — đổi `role` (admin/reader), khoá/mở tài khoản (thêm field `isActive` vào User model)
 3. [x] **[BE]** `DELETE /api/admin/users/:id` — xoá user (cân nhắc: chặn không cho admin tự xoá chính mình)
-4. [ ] **[FE]** Trang `/admin/users` — bảng danh sách user, đổi role, khoá/mở, xoá
+4. [x] **[FE]** Trang `/admin/users` — bảng danh sách user, đổi role, khoá/mở, xoá
 
 ---
 

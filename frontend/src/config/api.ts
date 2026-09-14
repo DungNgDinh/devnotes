@@ -14,6 +14,7 @@ export const API_ENDPOINTS = {
     POSTS: `${API_URL}/api/admin/posts`,
     CATEGORIES: `${API_URL}/api/admin/categories`,
     MENU: `${API_URL}/api/admin/menu`,
+    USERS: `${API_URL}/api/admin/users`,
   },
 };
 

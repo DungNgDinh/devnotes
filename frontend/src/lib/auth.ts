@@ -13,3 +13,11 @@ export function getTokenRole(token: string): TokenPayload['role'] | null {
     return null;
   }
 }
+
+export function getTokenUserId(token: string): string | null {
+  try {
+    return jwtDecode<TokenPayload>(token).userId;
+  } catch {
+    return null;
+  }
+}
