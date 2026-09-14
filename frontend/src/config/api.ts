@@ -8,6 +8,7 @@ export const API_ENDPOINTS = {
     LOGOUT: `${API_URL}/api/auth/logout`,
   },
   POSTS: `${API_URL}/api/posts`,
+  SETTINGS: `${API_URL}/api/settings`,
   ADMIN: {
     STATS: `${API_URL}/api/admin/stats`,
     COMMENTS: `${API_URL}/api/admin/comments`,
@@ -15,6 +16,7 @@ export const API_ENDPOINTS = {
     CATEGORIES: `${API_URL}/api/admin/categories`,
     MENU: `${API_URL}/api/admin/menu`,
     USERS: `${API_URL}/api/admin/users`,
+    SETTINGS: `${API_URL}/api/admin/settings`,
   },
 };
 
