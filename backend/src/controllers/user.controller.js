@@ -41,10 +41,13 @@ exports.getUserById = async (req, res) => {
 // PATCH /api/admin/users/:id — admin only
 exports.updateUser = async (req, res) => {
   try {
-    const { role, isActive } = req.body;
+    const { role, isActive, password } = req.body;
 
     if (role !== undefined && !['admin', 'reader'].includes(role)) {
       return res.status(400).json({ message: 'Invalid role' });
+    }
+    if (password !== undefined && password.length < 6) {
+      return res.status(400).json({ message: 'Password must be at least 6 characters' });
     }
 
     const isSelf = req.params.id === req.user.userId;
@@ -57,9 +60,10 @@ exports.updateUser = async (req, res) => {
 
     if (role !== undefined) user.role = role;
     if (isActive !== undefined) user.isActive = isActive;
+    if (password !== undefined) user.password = password;
     await user.save();
 
-    const { password, ...safeUser } = user.toObject();
+    const { password: _password, ...safeUser } = user.toObject();
     res.json(safeUser);
   } catch (err) {
     res.status(500).json({ message: err.message });
