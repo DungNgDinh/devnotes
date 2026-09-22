@@ -1,0 +1,266 @@
+/* Storefront design tokens — sourced from the "Bloom & Co." Claude Design
+   system (same source as the admin panel). Scoped to #site-root so it never
+   leaks into globals.css or the admin panel's own tokens. */
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap');
+
+#site-root {
+  --bg: #FAF7F2;
+  --bg-elevated: #FFFDF9;
+  --header-bg: rgba(250, 247, 242, 0.92);
+
+  --fg: #1E2B28;
+  --fg-muted: #5A6B68;
+
+  --border: #E6E1D6;
+  --accent: #C97F6B;
+
+  --font-display: "Cormorant Garamond", "Cormorant", Georgia, "Times New Roman", serif;
+  --font-body: "Work Sans", "DM Sans", "Helvetica Neue", Inter, system-ui, sans-serif;
+
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  min-height: 100vh;
+}
+
+/* Palette override for dark mode — wired up in Phase B7. Toggling
+   data-theme="dark" on #site-root is all that will be needed then. */
+#site-root[data-theme='dark'] {
+  --bg: #1E2B28;
+  --bg-elevated: #274038;
+  --header-bg: rgba(45, 74, 62, 0.92);
+  --fg: #FAF7F2;
+  --fg-muted: rgba(250, 247, 242, 0.72);
+  --border: rgba(250, 247, 242, 0.18);
+}
+
+#site-root a {
+  color: inherit;
+  text-decoration: none;
+}
+
+#site-root h1, #site-root h2, #site-root h3 {
+  font-family: var(--font-display);
+  font-weight: 300;
+  margin: 0;
+}
+
+/* ---- Header ---- */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 48px;
+  background: var(--header-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+}
+
+.site-header__logo {
+  font-family: var(--font-display);
+  font-size: 24px;
+  color: var(--fg);
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.site-header__nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-left: 32px;
+  flex: 1 1 auto;
+}
+
+.site-header__nav-link {
+  font-size: 14px;
+  box-shadow: inset 0 -1px 0 transparent;
+  transition: box-shadow 140ms ease;
+}
+
+.site-header__nav-link:hover {
+  box-shadow: inset 0 -1px 0 var(--accent);
+}
+
+.site-header__controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+.site-header__icon-btn {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--fg);
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+.site-header__icon-btn:hover {
+  background: rgba(30, 43, 40, 0.08);
+}
+
+.site-header__icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.site-header__icon-btn:disabled:hover {
+  background: none;
+}
+
+.site-header__hamburger {
+  display: none;
+}
+
+.site-header__account-wrap {
+  position: relative;
+}
+
+.site-header__account-menu {
+  position: absolute;
+  top: 44px;
+  right: 0;
+  min-width: 160px;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px -12px rgba(30, 43, 40, 0.28);
+  z-index: 70;
+}
+
+.site-header__account-item {
+  padding: 9px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.site-header__account-item:hover {
+  background: rgba(30, 43, 40, 0.06);
+}
+
+.site-header__mobile-drawer {
+  display: none;
+}
+
+@media (max-width: 859px) {
+  .site-header {
+    padding: 14px 20px;
+  }
+
+  .site-header__hamburger {
+    display: inline-flex;
+  }
+
+  .site-header__nav {
+    display: none;
+  }
+
+  .site-header__mobile-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 61;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 24px;
+    background: var(--bg);
+    box-shadow: 0 18px 48px -16px rgba(30, 43, 40, 0.24);
+  }
+
+  .site-header__mobile-link {
+    display: block;
+    padding: 14px 12px;
+    margin: 0 -12px;
+    font-size: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+/* ---- Footer ---- */
+
+.site-footer {
+  border-top: 1px solid var(--border);
+  margin-top: 64px;
+  padding: 48px;
+}
+
+.site-footer__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 32px;
+}
+
+.site-footer__brand {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 320px;
+}
+
+.site-footer__tagline {
+  font-size: 13px;
+  color: var(--fg-muted);
+  margin: 0;
+}
+
+.site-footer__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.site-footer__nav-link {
+  font-size: 13px;
+  color: var(--fg-muted);
+}
+
+.site-footer__social {
+  display: flex;
+  gap: 12px;
+}
+
+.site-footer__social-link {
+  display: inline-flex;
+  color: var(--fg-muted);
+}
+
+.site-footer__bottom {
+  max-width: 1200px;
+  margin: 32px auto 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+@media (max-width: 859px) {
+  .site-footer {
+    padding: 32px 20px;
+  }
+
+  .site-footer__bottom {
+    margin-top: 24px;
+    text-align: center;
+  }
+}

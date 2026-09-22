@@ -1,0 +1,110 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { NAV_ITEMS } from './navItems';
+
+export default function SiteHeader() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+
+  return (
+    <header className="site-header">
+      <button
+        aria-label="Open menu"
+        onClick={() => setMenuOpen(o => !o)}
+        className="site-header__icon-btn site-header__hamburger"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
+
+      <Link href="/" className="site-header__logo">
+        devnotes<span style={{ color: 'var(--accent)' }}>.</span>
+      </Link>
+
+      <nav className="site-header__nav">
+        {NAV_ITEMS.map(item => (
+          <Link key={item.href} href={item.href} className="site-header__nav-link">
+            {item.label}
+          </Link>
+        ))}
+      </nav>
+
+      <div className="site-header__controls">
+        <button
+          aria-label="Search"
+          title="Search — coming soon"
+          disabled
+          className="site-header__icon-btn"
+        >
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+        </button>
+
+        <button
+          aria-label="Toggle theme"
+          title="Dark mode — coming soon"
+          disabled
+          className="site-header__icon-btn"
+        >
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <line x1="12" y1="1" x2="12" y2="3" />
+            <line x1="12" y1="21" x2="12" y2="23" />
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+            <line x1="1" y1="12" x2="3" y2="12" />
+            <line x1="21" y1="12" x2="23" y2="12" />
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+          </svg>
+        </button>
+
+        <div className="site-header__account-wrap">
+          <button
+            aria-label="Account"
+            onClick={() => setAccountOpen(o => !o)}
+            className="site-header__icon-btn"
+          >
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+          </button>
+
+          {accountOpen && (
+            <div className="site-header__account-menu">
+              <Link href="/login" className="site-header__account-item" onClick={() => setAccountOpen(false)}>
+                Log in
+              </Link>
+              <Link href="/register" className="site-header__account-item" onClick={() => setAccountOpen(false)}>
+                Sign up
+              </Link>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {menuOpen && (
+        <nav className="site-header__mobile-drawer">
+          {NAV_ITEMS.map(item => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="site-header__mobile-link"
+              onClick={() => setMenuOpen(false)}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+      )}
+    </header>
+  );
+}
