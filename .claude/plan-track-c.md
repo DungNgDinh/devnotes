@@ -10,3 +10,4 @@ Danh sách ý tưởng đã note lại để cân nhắc sau, chưa có thứ t�
 6. Trang tác giả (Author page) — tính sau, hiện tại mỗi admin đều có thể đăng bài, chưa cần phân biệt tác giả
 7. Reaction/Like bài viết
 8. Multi-language
+9. Bookmark bài viết — thêm field `bookmarkedPosts` (mảng ref Post) vào User model, `POST`/`DELETE /api/auth/me/bookmarks/:postId`, nút Bookmark trên post card/trang chi tiết, mục "Bài viết đã lưu" trong `/profile` (kéo ra khỏi Track B Phase B7, chưa cần thiết ngay)

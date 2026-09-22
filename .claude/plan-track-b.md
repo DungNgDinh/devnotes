@@ -86,16 +86,12 @@ Phụ thuộc: nhiều phase ở đây cần các model/API đã dựng ở Trac
 
 ---
 
-## Phase B7 — Tính năng xuyên suốt (Share, Bookmark, Dark mode)
+## Phase B7 — Tính năng xuyên suốt (Share, Dark mode)
 
 *Mục tiêu: các tính năng nhỏ áp dụng lên trang chi tiết bài viết và toàn site.*
 
 1. [ ] **[FE]** Share button trên trang chi tiết bài viết (share link/social — không cần SDK riêng, dùng share URL chuẩn hoặc Web Share API)
-2. [ ] **[BE]** Thêm field `bookmarkedPosts` (mảng ref Post) vào User model
-3. [ ] **[BE]** `POST /api/auth/me/bookmarks/:postId` và `DELETE /api/auth/me/bookmarks/:postId` — thêm/xoá bookmark
-4. [ ] **[FE]** Nút Bookmark trên post card và trang chi tiết (yêu cầu đã đăng nhập)
-5. [ ] **[FE]** Mục "Bài viết đã lưu" trong trang `/profile`
-6. [ ] **[FE]** Dark mode — áp design đã có, toggle lưu preference (localStorage hoặc theo hệ thống)
+2. [ ] **[FE]** Dark mode — áp design đã có, toggle lưu preference (localStorage hoặc theo hệ thống)
 
 ---
 
