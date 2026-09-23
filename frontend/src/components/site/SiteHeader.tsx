@@ -3,8 +3,9 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import type { NavItem } from './types';
+import { DEFAULT_SITE_NAME } from './constants';
 
-export default function SiteHeader({ menuItems }: { menuItems: NavItem[] }) {
+export default function SiteHeader({ menuItems, siteName }: { menuItems: NavItem[]; siteName: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
 
@@ -23,7 +24,7 @@ export default function SiteHeader({ menuItems }: { menuItems: NavItem[] }) {
       </button>
 
       <Link href="/" className="site-header__logo">
-        devnotes<span style={{ color: 'var(--accent)' }}>.</span>
+        {siteName || DEFAULT_SITE_NAME}<span style={{ color: 'var(--accent)' }}>.</span>
       </Link>
 
       <nav className="site-header__nav">
