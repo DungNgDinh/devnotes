@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { NAV_ITEMS } from './navItems';
+import type { NavItem } from './types';
 
-export default function SiteHeader() {
+export default function SiteHeader({ menuItems }: { menuItems: NavItem[] }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
 
@@ -27,7 +27,7 @@ export default function SiteHeader() {
       </Link>
 
       <nav className="site-header__nav">
-        {NAV_ITEMS.map(item => (
+        {menuItems.map(item => (
           <Link key={item.href} href={item.href} className="site-header__nav-link">
             {item.label}
           </Link>
@@ -93,7 +93,7 @@ export default function SiteHeader() {
 
       {menuOpen && (
         <nav className="site-header__mobile-drawer">
-          {NAV_ITEMS.map(item => (
+          {menuItems.map(item => (
             <Link
               key={item.href}
               href={item.href}

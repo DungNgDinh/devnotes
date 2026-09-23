@@ -1,9 +1,9 @@
 import Link from 'next/link';
-import { NAV_ITEMS } from './navItems';
+import type { NavItem } from './types';
 
 // Site name, tagline and social links are static for now — replaced by a real
 // GET /api/settings fetch in Phase B0 item 3.
-export default function SiteFooter() {
+export default function SiteFooter({ menuItems }: { menuItems: NavItem[] }) {
   return (
     <footer className="site-footer">
       <div className="site-footer__inner">
@@ -15,7 +15,7 @@ export default function SiteFooter() {
         </div>
 
         <nav className="site-footer__nav">
-          {NAV_ITEMS.map(item => (
+          {menuItems.map(item => (
             <Link key={item.href} href={item.href} className="site-footer__nav-link">
               {item.label}
             </Link>

@@ -10,7 +10,7 @@ Phụ thuộc: nhiều phase ở đây cần các model/API đã dựng ở Trac
 
 *Mục tiêu: layout chung cho toàn bộ trang công khai, lấy dữ liệu động từ Admin thay vì hardcode.*
 
-1. [ ] **[FE]** `app/(site)/layout.tsx` (hoặc layout gốc hiện có) — Header + Footer dùng chung cho mọi trang storefront
+1. [x] **[FE]** `app/(site)/layout.tsx` (hoặc layout gốc hiện có) — Header + Footer dùng chung cho mọi trang storefront
 2. [ ] **[FE]** Header — render nav từ `GET /api/menu` (đã có ở Track A Phase A5)
 3. [ ] **[FE]** Footer — render thông tin từ `GET /api/settings` (site name, mô tả, social links — đã có ở Track A Phase A7)
 4. [ ] **[FE]** Header hiển thị trạng thái đăng nhập reader (avatar/tên + dropdown Logout) khi đã có token
