@@ -147,6 +147,7 @@
 }
 
 .site-header__account-item {
+  display: block;
   padding: 9px 12px;
   border-radius: 6px;
   font-size: 14px;
@@ -154,6 +155,50 @@
 
 .site-header__account-item:hover {
   background: rgba(30, 43, 40, 0.06);
+}
+
+.site-header__account-item--btn {
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.site-header__account-header {
+  padding: 8px 12px 6px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+.site-header__avatar-btn {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.site-header__avatar {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #FFFDF9;
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .site-header__mobile-drawer {

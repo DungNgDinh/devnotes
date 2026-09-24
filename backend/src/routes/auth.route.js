@@ -30,7 +30,7 @@ router.post('/login', async (req, res) => {
       return res.status(403).json({ message: 'Account is locked' });
     }
 
-    const token = jwt.sign({ userId: user._id, role: user.role }, process.env.JWT_SECRET || 'secret_key_blog', { expiresIn: '7d' });
+    const token = jwt.sign({ userId: user._id, role: user.role, username: user.username }, process.env.JWT_SECRET || 'secret_key_blog', { expiresIn: '7d' });
     res.json({ token });
   } catch (err) {
     res.status(500).json({ message: err.message });

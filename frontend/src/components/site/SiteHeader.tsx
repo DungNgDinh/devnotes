@@ -4,10 +4,12 @@ import { useState } from 'react';
 import Link from 'next/link';
 import type { NavItem } from './types';
 import { DEFAULT_SITE_NAME } from './constants';
+import { useAuthToken } from '@/src/lib/useAuthToken';
 
 export default function SiteHeader({ menuItems, siteName }: { menuItems: NavItem[]; siteName: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const { isLoggedIn, username, logout } = useAuthToken();
 
   return (
     <header className="site-header">
@@ -71,22 +73,43 @@ export default function SiteHeader({ menuItems, siteName }: { menuItems: NavItem
           <button
             aria-label="Account"
             onClick={() => setAccountOpen(o => !o)}
-            className="site-header__icon-btn"
+            className={isLoggedIn ? 'site-header__avatar-btn' : 'site-header__icon-btn'}
           >
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-              <circle cx="12" cy="7" r="4" />
-            </svg>
+            {isLoggedIn ? (
+              <span className="site-header__avatar">{username?.[0]?.toUpperCase()}</span>
+            ) : (
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+            )}
           </button>
 
           {accountOpen && (
             <div className="site-header__account-menu">
-              <Link href="/login" className="site-header__account-item" onClick={() => setAccountOpen(false)}>
-                Log in
-              </Link>
-              <Link href="/register" className="site-header__account-item" onClick={() => setAccountOpen(false)}>
-                Sign up
-              </Link>
+              {isLoggedIn ? (
+                <>
+                  <div className="site-header__account-header">{username}</div>
+                  <button
+                    className="site-header__account-item site-header__account-item--btn"
+                    onClick={() => {
+                      setAccountOpen(false);
+                      logout();
+                    }}
+                  >
+                    Log out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link href="/login" className="site-header__account-item" onClick={() => setAccountOpen(false)}>
+                    Log in
+                  </Link>
+                  <Link href="/register" className="site-header__account-item" onClick={() => setAccountOpen(false)}>
+                    Sign up
+                  </Link>
+                </>
+              )}
             </div>
           )}
         </div>
