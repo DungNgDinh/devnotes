@@ -436,6 +436,42 @@
   border-bottom: 1px solid var(--accent);
 }
 
+/* ---- Pagination ---- */
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 56px;
+}
+
+.pagination__btn {
+  padding: 10px 20px;
+  border: 1px solid var(--fg);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--fg);
+  transition: background 140ms ease, opacity 140ms ease;
+}
+
+.pagination__btn:hover {
+  background: rgba(30, 43, 40, 0.06);
+}
+
+.pagination__btn--disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.pagination__status {
+  font-size: 13px;
+  color: var(--fg-muted);
+}
+
 @media (max-width: 859px) {
   .post-section {
     padding: 40px 20px 64px;

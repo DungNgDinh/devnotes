@@ -1,7 +1,7 @@
-'use client';
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { API_ENDPOINTS, API_URL } from '@/src/config/api';
+
+const PAGE_SIZE = 9;
 
 type Post = {
   _id: string;
@@ -13,22 +13,38 @@ type Post = {
   createdAt: string;
 };
 
+type Pagination = {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+};
+
 function excerptOf(content: string) {
   const plain = content.replace(/[#*`>_[\]!-]/g, ' ').replace(/\s+/g, ' ').trim();
   return plain.length > 160 ? `${plain.slice(0, 160).trimEnd()}…` : plain;
 }
 
-export default function Home() {
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [loading, setLoading] = useState(true);
+async function getPosts(page: number): Promise<{ posts: Post[]; pagination: Pagination | null }> {
+  try {
+    const res = await fetch(`${API_ENDPOINTS.POSTS}?page=${page}&limit=${PAGE_SIZE}`, { cache: 'no-store' });
+    if (!res.ok) return { posts: [], pagination: null };
 
-  useEffect(() => {
-    fetch(API_ENDPOINTS.POSTS)
-      .then(res => res.json())
-      .then(data => setPosts(Array.isArray(data.posts) ? data.posts : []))
-      .catch(() => setPosts([]))
-      .finally(() => setLoading(false));
-  }, []);
+    const data = await res.json();
+    return { posts: Array.isArray(data.posts) ? data.posts : [], pagination: data.pagination ?? null };
+  } catch {
+    return { posts: [], pagination: null };
+  }
+}
+
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  const { page: pageParam } = await searchParams;
+  const page = Math.max(1, parseInt(pageParam ?? '1', 10) || 1);
+  const { posts, pagination } = await getPosts(page);
 
   return (
     <main className="post-section">
@@ -37,13 +53,11 @@ export default function Home() {
         <p className="post-section__subtitle">Notes and essays, freshly written.</p>
       </div>
 
-      {loading && <p className="post-section__loading">Loading…</p>}
-
-      {!loading && posts.length === 0 && (
+      {posts.length === 0 && (
         <p className="post-section__empty">No posts yet — check back soon.</p>
       )}
 
-      {!loading && posts.length > 0 && (
+      {posts.length > 0 && (
         <div className="post-grid">
           {posts.map(post => (
             <article key={post._id} className="post-card">
@@ -78,6 +92,28 @@ export default function Home() {
             </article>
           ))}
         </div>
+      )}
+
+      {pagination && pagination.totalPages > 1 && (
+        <nav className="pagination" aria-label="Pagination">
+          <Link
+            href={page <= 1 ? '#' : `/?page=${page - 1}`}
+            aria-disabled={page <= 1}
+            className={`pagination__btn${page <= 1 ? ' pagination__btn--disabled' : ''}`}
+          >
+            ← Previous
+          </Link>
+          <span className="pagination__status">
+            Page {pagination.page} of {pagination.totalPages}
+          </span>
+          <Link
+            href={page >= pagination.totalPages ? '#' : `/?page=${page + 1}`}
+            aria-disabled={page >= pagination.totalPages}
+            className={`pagination__btn${page >= pagination.totalPages ? ' pagination__btn--disabled' : ''}`}
+          >
+            Next →
+          </Link>
+        </nav>
       )}
     </main>
   );

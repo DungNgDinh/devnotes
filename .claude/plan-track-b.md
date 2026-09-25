@@ -23,7 +23,7 @@ Phụ thuộc: nhiều phase ở đây cần các model/API đã dựng ở Trac
 
 1. [x] **[FE]** Fix bug: homepage đang gọi `GET /api/posts` và expect mảng thô — sửa lại đọc đúng field `data.posts` (response thực tế là `{posts, pagination}`)
 2. [x] **[FE]** Áp design đã có cho danh sách bài viết (card/list theo thiết kế)
-3. [ ] **[FE]** Phân trang (dùng `pagination` đã có sẵn từ API)
+3. [x] **[FE]** Phân trang (dùng `pagination` đã có sẵn từ API)
 
 ---
 
