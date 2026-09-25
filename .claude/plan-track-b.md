@@ -31,7 +31,7 @@ Phụ thuộc: nhiều phase ở đây cần các model/API đã dựng ở Trac
 
 *Mục tiêu: xem danh sách bài viết theo từng category.*
 
-1. [ ] **[BE]** `GET /api/posts?category=:slug` — thêm filter theo category vào endpoint public hiện có (category model đã có từ Track A Phase A4)
+1. [x] **[BE]** `GET /api/posts?category=:slug` — thêm filter theo category vào endpoint public hiện có (category model đã có từ Track A Phase A4)
 2. [ ] **[FE]** Trang `/category/[slug]` — danh sách bài viết thuộc category đó, tái dùng UI card từ Homepage
 3. [ ] **[FE]** Link category trên mỗi post card (Homepage, trang chi tiết) trỏ tới trang này
 

@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const Post = require('../models/post.model');
+const Category = require('../models/category.model');
 
 function escapeRegex(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -16,6 +17,13 @@ exports.getPosts = async (req, res) => {
     if (req.query.tag) {
       const tags = req.query.tag.split(',').map(t => t.trim().toLowerCase()).filter(Boolean);
       if (tags.length) filter.tags = { $in: tags };
+    }
+    if (req.query.category) {
+      const category = await Category.findOne({ slug: req.query.category });
+      if (!category) {
+        return res.json({ posts: [], pagination: { total: 0, page, limit, totalPages: 0 } });
+      }
+      filter.category = category._id;
     }
 
     const [posts, total] = await Promise.all([
