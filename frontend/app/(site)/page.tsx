@@ -1,13 +1,22 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { API_ENDPOINTS } from '@/src/config/api';
+import Link from 'next/link';
+import { API_ENDPOINTS, API_URL } from '@/src/config/api';
 
 type Post = {
   _id: string;
   title: string;
+  slug: string;
   content: string;
+  tags: string[];
+  coverImage: string;
   createdAt: string;
 };
+
+function excerptOf(content: string) {
+  const plain = content.replace(/[#*`>_[\]!-]/g, ' ').replace(/\s+/g, ' ').trim();
+  return plain.length > 160 ? `${plain.slice(0, 160).trimEnd()}…` : plain;
+}
 
 export default function Home() {
   const [posts, setPosts] = useState<Post[]>([]);
@@ -22,49 +31,54 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200 py-12">
-        <div className="max-w-4xl mx-auto px-6 text-center">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">Personal Blog</h1>
-          <p className="text-lg text-gray-600">A place to document what I learn and think</p>
-        </div>
-      </header>
+    <main className="post-section">
+      <div className="post-section__heading">
+        <h1 className="post-section__title">Latest Posts</h1>
+        <p className="post-section__subtitle">Notes and essays, freshly written.</p>
+      </div>
 
-      <main className="max-w-4xl mx-auto px-6 py-12">
-        <section>
-          <h2 className="text-2xl font-semibold text-gray-800 mb-8">Latest Posts</h2>
+      {loading && <p className="post-section__loading">Loading…</p>}
 
-          {loading && (
-            <p className="text-gray-500 text-center">Loading...</p>
-          )}
+      {!loading && posts.length === 0 && (
+        <p className="post-section__empty">No posts yet — check back soon.</p>
+      )}
 
-          {!loading && posts.length === 0 && (
-            <div className="bg-white rounded-lg border border-gray-200 p-10 text-center">
-              <p className="text-gray-600">No posts yet.</p>
-            </div>
-          )}
-
-          {!loading && posts.map(post => (
-            <article key={post._id} className="bg-white rounded-lg border border-gray-200 p-6 mb-4">
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">{post.title}</h3>
-              <p className="text-sm text-gray-500 mb-3">
-                {new Date(post.createdAt).toLocaleDateString('en-US', {
-                  year: 'numeric', month: 'long', day: 'numeric'
-                })}
-              </p>
-              <p className="text-gray-700 line-clamp-3">{post.content}</p>
+      {!loading && posts.length > 0 && (
+        <div className="post-grid">
+          {posts.map(post => (
+            <article key={post._id} className="post-card">
+              <Link href={`/blog/${post.slug}`} className="post-card__image">
+                {post.coverImage ? (
+                  <img src={`${API_URL}${post.coverImage}`} alt={post.title} />
+                ) : (
+                  <span className="post-card__monogram">{post.title[0]?.toUpperCase()}</span>
+                )}
+              </Link>
+              <div className="post-card__body">
+                <span className="post-card__meta">
+                  {new Date(post.createdAt).toLocaleDateString('en-US', {
+                    year: 'numeric', month: 'long', day: 'numeric',
+                  })}
+                </span>
+                <h3 className="post-card__title">
+                  <Link href={`/blog/${post.slug}`}>{post.title}</Link>
+                </h3>
+                <p className="post-card__excerpt">{excerptOf(post.content)}</p>
+                {post.tags.length > 0 && (
+                  <div className="post-card__tags">
+                    {post.tags.slice(0, 3).map(tag => (
+                      <span key={tag} className="post-card__tag">{tag}</span>
+                    ))}
+                  </div>
+                )}
+                <Link href={`/blog/${post.slug}`} className="post-card__readmore">
+                  Read the post →
+                </Link>
+              </div>
             </article>
           ))}
-        </section>
-      </main>
-
-      <footer className="bg-white border-t border-gray-200 py-8 mt-20">
-        <div className="max-w-4xl mx-auto px-6 text-center">
-          <p className="text-sm text-gray-500">
-            © {new Date().getFullYear()} - Personal Blog. Keep it simple.
-          </p>
         </div>
-      </footer>
-    </div>
+      )}
+    </main>
   );
 }
