@@ -8,6 +8,7 @@ export type Post = {
   tags: string[];
   coverImage: string;
   createdAt: string;
+  category: { _id: string; name: string; slug: string } | null;
 };
 
 export type PaginationInfo = {

@@ -13,6 +13,11 @@ export default function PostCard({ post }: { post: Post }) {
         )}
       </Link>
       <div className="post-card__body">
+        {post.category && (
+          <Link href={`/category/${post.category.slug}`} className="post-card__category">
+            {post.category.name}
+          </Link>
+        )}
         <span className="post-card__meta">
           {new Date(post.createdAt).toLocaleDateString('en-US', {
             year: 'numeric', month: 'long', day: 'numeric',

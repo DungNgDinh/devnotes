@@ -27,7 +27,7 @@ exports.getPosts = async (req, res) => {
     }
 
     const [posts, total] = await Promise.all([
-      Post.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit),
+      Post.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).populate('category', 'name slug'),
       Post.countDocuments(filter),
     ]);
 
