@@ -16,7 +16,7 @@ export default function Home() {
   useEffect(() => {
     fetch(API_ENDPOINTS.POSTS)
       .then(res => res.json())
-      .then(data => setPosts(Array.isArray(data) ? data : []))
+      .then(data => setPosts(Array.isArray(data.posts) ? data.posts : []))
       .catch(() => setPosts([]))
       .finally(() => setLoading(false));
   }, []);
