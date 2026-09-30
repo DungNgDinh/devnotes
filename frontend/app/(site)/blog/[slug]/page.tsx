@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { getPostBySlug } from '@/src/lib/posts';
+import PostContent from '@/src/components/site/PostContent';
 
 export default async function BlogPostPage({
   params,
@@ -16,7 +17,7 @@ export default async function BlogPostPage({
   return (
     <main className="post-section">
       <h1 className="post-section__title">{post.title}</h1>
-      <div>{post.content}</div>
+      <PostContent content={post.content} />
     </main>
   );
 }
