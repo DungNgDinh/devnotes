@@ -103,7 +103,7 @@ exports.getPostById = async (req, res) => {
 // GET /api/posts/slug/:slug — public, published only
 exports.getPostBySlug = async (req, res) => {
   try {
-    const post = await Post.findOne({ slug: req.params.slug, status: 'published' });
+    const post = await Post.findOne({ slug: req.params.slug, status: 'published' }).populate('category', 'name slug');
     if (!post) return res.status(404).json({ message: 'Post not found' });
     res.json(post);
   } catch (err) {

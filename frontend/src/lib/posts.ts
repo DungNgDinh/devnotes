@@ -23,6 +23,17 @@ export function excerptOf(content: string) {
   return plain.length > 160 ? `${plain.slice(0, 160).trimEnd()}…` : plain;
 }
 
+export async function getPostBySlug(slug: string): Promise<Post | null> {
+  try {
+    const res = await fetch(API_ENDPOINTS.POST_BY_SLUG(slug), { cache: 'no-store' });
+    if (!res.ok) return null;
+
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
 export async function getPosts({
   page,
   limit = 9,
