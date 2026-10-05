@@ -46,7 +46,7 @@ Phụ thuộc: nhiều phase ở đây cần các model/API đã dựng ở Trac
 3. [x] **[FE]** Hiển thị cover image, tags, category, meta title/description (dùng cho SEO tag `<head>`) — các field đã có từ Track A Phase A2/A4
 4. [x] **[BE]** `POST /api/posts/:id/comments` — reader/guest gửi comment (public, không cần auth bắt buộc — nếu đã login thì gắn `userId`)
 5. [x] **[BE]** `GET /api/posts/:id/comments` — lấy danh sách comment đã `approved` của bài viết (Comment model đã có từ Track A Phase A3)
-6. [ ] **[FE]** Comment section — danh sách comment + form gửi comment (name/content nếu guest, tự điền nếu đã đăng nhập)
+6. [x] **[FE]** Comment section — danh sách comment + form gửi comment (name/content nếu guest, tự điền nếu đã đăng nhập)
 7. [ ] **[BE]** `GET /api/posts/:id/related` (hoặc tính ở FE dựa trên response) — lấy bài viết cùng category/tag, giới hạn vài bài
 8. [ ] **[FE]** Section "Bài viết liên quan" ở cuối trang chi tiết
 

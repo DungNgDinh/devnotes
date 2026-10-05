@@ -3,7 +3,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { API_URL } from '@/src/config/api';
 import { excerptOf, getPostBySlug } from '@/src/lib/posts';
+import { getPostComments } from '@/src/lib/comments';
 import PostContent from '@/src/components/site/PostContent';
+import CommentSection from '@/src/components/site/CommentSection';
 
 export async function generateMetadata({
   params,
@@ -41,6 +43,8 @@ export default async function BlogPostPage({
     notFound();
   }
 
+  const comments = await getPostComments(post._id);
+
   return (
     <main className="post-section">
       {post.coverImage && (
@@ -73,6 +77,8 @@ export default async function BlogPostPage({
       )}
 
       <PostContent content={post.content} />
+
+      <CommentSection postId={post._id} initialComments={comments} />
     </main>
   );
 }
