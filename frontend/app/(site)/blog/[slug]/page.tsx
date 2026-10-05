@@ -1,6 +1,33 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getPostBySlug } from '@/src/lib/posts';
+import { API_URL } from '@/src/config/api';
+import { excerptOf, getPostBySlug } from '@/src/lib/posts';
 import PostContent from '@/src/components/site/PostContent';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const post = await getPostBySlug(slug);
+  if (!post) return {};
+
+  const title = post.seo.metaTitle || post.title;
+  const description = post.seo.metaDescription || excerptOf(post.content);
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: 'article',
+      images: post.coverImage ? [`${API_URL}${post.coverImage}`] : [],
+    },
+  };
+}
 
 export default async function BlogPostPage({
   params,
@@ -16,7 +43,35 @@ export default async function BlogPostPage({
 
   return (
     <main className="post-section">
+      {post.coverImage && (
+        <div className="post-detail__cover">
+          <img src={`${API_URL}${post.coverImage}`} alt={post.title} />
+        </div>
+      )}
+
+      <div className="post-detail__meta">
+        {post.category && (
+          <Link href={`/category/${post.category.slug}`} className="post-card__category">
+            {post.category.name}
+          </Link>
+        )}
+        <span className="post-card__meta">
+          {new Date(post.createdAt).toLocaleDateString('en-US', {
+            year: 'numeric', month: 'long', day: 'numeric',
+          })}
+        </span>
+      </div>
+
       <h1 className="post-section__title">{post.title}</h1>
+
+      {post.tags.length > 0 && (
+        <div className="post-detail__tags">
+          {post.tags.map(tag => (
+            <span key={tag} className="post-detail__tag">{tag}</span>
+          ))}
+        </div>
+      )}
+
       <PostContent content={post.content} />
     </main>
   );

@@ -43,7 +43,7 @@ Phụ thuộc: nhiều phase ở đây cần các model/API đã dựng ở Trac
 
 1. [ ] **[FE]** Trang `/blog/[slug]` — gọi `GET /api/posts/slug/:slug` (đã có sẵn)
 2. [x] **[FE]** Render nội dung bài viết (Markdown nếu content lưu dạng Markdown, dùng `react-markdown`)
-3. [ ] **[FE]** Hiển thị cover image, tags, category, meta title/description (dùng cho SEO tag `<head>`) — các field đã có từ Track A Phase A2/A4
+3. [x] **[FE]** Hiển thị cover image, tags, category, meta title/description (dùng cho SEO tag `<head>`) — các field đã có từ Track A Phase A2/A4
 4. [ ] **[BE]** `POST /api/posts/:id/comments` — reader/guest gửi comment (public, không cần auth bắt buộc — nếu đã login thì gắn `userId`)
 5. [ ] **[BE]** `GET /api/posts/:id/comments` — lấy danh sách comment đã `approved` của bài viết (Comment model đã có từ Track A Phase A3)
 6. [ ] **[FE]** Comment section — danh sách comment + form gửi comment (name/content nếu guest, tự điền nếu đã đăng nhập)

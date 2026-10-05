@@ -9,6 +9,7 @@ export type Post = {
   coverImage: string;
   createdAt: string;
   category: { _id: string; name: string; slug: string } | null;
+  seo: { metaTitle: string; metaDescription: string };
 };
 
 export type PaginationInfo = {
