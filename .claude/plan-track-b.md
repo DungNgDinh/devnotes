@@ -41,7 +41,7 @@ Phụ thuộc: nhiều phase ở đây cần các model/API đã dựng ở Trac
 
 *Mục tiêu: trang trung tâm của storefront — đọc bài, bình luận, xem bài liên quan.*
 
-1. [ ] **[FE]** Trang `/blog/[slug]` — gọi `GET /api/posts/slug/:slug` (đã có sẵn)
+1. [x] **[FE]** Trang `/blog/[slug]` — gọi `GET /api/posts/slug/:slug` (đã có sẵn)
 2. [x] **[FE]** Render nội dung bài viết (Markdown nếu content lưu dạng Markdown, dùng `react-markdown`)
 3. [x] **[FE]** Hiển thị cover image, tags, category, meta title/description (dùng cho SEO tag `<head>`) — các field đã có từ Track A Phase A2/A4
 4. [ ] **[BE]** `POST /api/posts/:id/comments` — reader/guest gửi comment (public, không cần auth bắt buộc — nếu đã login thì gắn `userId`)
