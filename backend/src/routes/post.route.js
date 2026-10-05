@@ -1,14 +1,17 @@
 const express = require('express');
 const router = express.Router();
+const optionalAuth = require('../middleware/optionalAuth.middleware');
 
 const {
   getPosts,
   getPostById,
   getPostBySlug,
 } = require('../controllers/post.controller');
+const { createComment } = require('../controllers/comment.controller');
 
 router.get('/', getPosts);
 router.get('/slug/:slug', getPostBySlug);
 router.get('/:id', getPostById);
+router.post('/:id/comments', optionalAuth, createComment);
 
 module.exports = router;
