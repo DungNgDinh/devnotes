@@ -706,6 +706,15 @@
   cursor: not-allowed;
 }
 
+/* ---- Post detail — related posts ---- */
+
+.related-posts {
+  max-width: 1200px;
+  margin: 56px auto 0;
+  padding-top: 40px;
+  border-top: 1px solid var(--border);
+}
+
 /* ---- Pagination ---- */
 
 .pagination {

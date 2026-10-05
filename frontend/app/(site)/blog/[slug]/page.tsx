@@ -2,10 +2,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { API_URL } from '@/src/config/api';
-import { excerptOf, getPostBySlug } from '@/src/lib/posts';
+import { excerptOf, getPostBySlug, getRelatedPosts } from '@/src/lib/posts';
 import { getPostComments } from '@/src/lib/comments';
 import PostContent from '@/src/components/site/PostContent';
 import CommentSection from '@/src/components/site/CommentSection';
+import PostCard from '@/src/components/site/PostCard';
 
 export async function generateMetadata({
   params,
@@ -43,7 +44,10 @@ export default async function BlogPostPage({
     notFound();
   }
 
-  const comments = await getPostComments(post._id);
+  const [comments, relatedPosts] = await Promise.all([
+    getPostComments(post._id),
+    getRelatedPosts(post._id),
+  ]);
 
   return (
     <main className="post-section">
@@ -79,6 +83,17 @@ export default async function BlogPostPage({
       <PostContent content={post.content} />
 
       <CommentSection postId={post._id} initialComments={comments} />
+
+      {relatedPosts.length > 0 && (
+        <section className="related-posts">
+          <h2 className="post-section__title">Related posts</h2>
+          <div className="post-grid">
+            {relatedPosts.map(related => (
+              <PostCard key={related._id} post={related} />
+            ))}
+          </div>
+        </section>
+      )}
     </main>
   );
 }

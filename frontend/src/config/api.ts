@@ -10,6 +10,7 @@ export const API_ENDPOINTS = {
   POSTS: `${API_URL}/api/posts`,
   POST_BY_SLUG: (slug: string) => `${API_URL}/api/posts/slug/${slug}`,
   POST_COMMENTS: (postId: string) => `${API_URL}/api/posts/${postId}/comments`,
+  RELATED_POSTS: (postId: string) => `${API_URL}/api/posts/${postId}/related`,
   CATEGORIES: `${API_URL}/api/categories`,
   MENU: `${API_URL}/api/menu`,
   SETTINGS: `${API_URL}/api/settings`,

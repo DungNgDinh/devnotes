@@ -48,7 +48,7 @@ Phụ thuộc: nhiều phase ở đây cần các model/API đã dựng ở Trac
 5. [x] **[BE]** `GET /api/posts/:id/comments` — lấy danh sách comment đã `approved` của bài viết (Comment model đã có từ Track A Phase A3)
 6. [x] **[FE]** Comment section — danh sách comment + form gửi comment (name/content nếu guest, tự điền nếu đã đăng nhập)
 7. [x] **[BE]** `GET /api/posts/:id/related` (hoặc tính ở FE dựa trên response) — lấy bài viết cùng category/tag, giới hạn vài bài
-8. [ ] **[FE]** Section "Bài viết liên quan" ở cuối trang chi tiết
+8. [x] **[FE]** Section "Bài viết liên quan" ở cuối trang chi tiết
 
 ---
 

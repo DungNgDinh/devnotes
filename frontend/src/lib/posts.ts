@@ -35,6 +35,18 @@ export async function getPostBySlug(slug: string): Promise<Post | null> {
   }
 }
 
+export async function getRelatedPosts(postId: string): Promise<Post[]> {
+  try {
+    const res = await fetch(API_ENDPOINTS.RELATED_POSTS(postId), { cache: 'no-store' });
+    if (!res.ok) return [];
+
+    const data = await res.json();
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+
 export async function getPosts({
   page,
   limit = 9,
