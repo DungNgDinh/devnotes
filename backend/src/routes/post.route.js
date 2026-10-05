@@ -7,10 +7,11 @@ const {
   getPostById,
   getPostBySlug,
 } = require('../controllers/post.controller');
-const { createComment } = require('../controllers/comment.controller');
+const { createComment, getPostComments } = require('../controllers/comment.controller');
 
 router.get('/', getPosts);
 router.get('/slug/:slug', getPostBySlug);
+router.get('/:id/comments', getPostComments);
 router.get('/:id', getPostById);
 router.post('/:id/comments', optionalAuth, createComment);
 

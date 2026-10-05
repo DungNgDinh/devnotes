@@ -32,6 +32,26 @@ exports.createComment = async (req, res) => {
   }
 };
 
+// GET /api/posts/:id/comments — public, approved comments for a post, oldest first
+exports.getPostComments = async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ message: 'Post not found' });
+    }
+
+    const post = await Post.findOne({ _id: req.params.id, status: 'published' });
+    if (!post) return res.status(404).json({ message: 'Post not found' });
+
+    const comments = await Comment.find({ postId: post._id, status: 'approved' })
+      .sort({ createdAt: 1 })
+      .populate('userId', 'username');
+
+    res.json(comments);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
 // GET /api/admin/comments — admin only, all statuses, filter by status, paginated
 exports.getAdminComments = async (req, res) => {
   try {
