@@ -36,7 +36,11 @@ backend/scripts/createAdmin.js    # One-off script to create an admin user direc
 ### Frontend structure
 ```
 frontend/app/
-  page.tsx                        # Homepage
+  (site)/                         # Storefront route group — public pages, own layout.tsx (header/footer), own site.css
+    layout.tsx                    # Fetches menu (/api/menu) + site settings (/api/settings), wraps children in SiteHeader/SiteFooter
+    page.tsx                      # Homepage — paginated post grid via getPosts()
+    category/[slug]/page.tsx      # Posts filtered by category slug, reuses PostCard/Pagination
+    blog/[slug]/page.tsx          # Post detail — fetches by slug, renders Markdown content via PostContent
   admin/layout.tsx                # Admin shell: auth guard (token + role==='admin'), renders AdminSidebar
   admin/admin.css                 # Design tokens for the admin area, scoped to #admin-root
   admin/login/                    # Login form → stores JWT, redirects to dashboard
@@ -55,6 +59,15 @@ frontend/src/
   components/admin/PostForm.tsx      # Shared create/edit form for Posts
   components/admin/CategoryForm.tsx  # Shared create/edit form for Categories
   components/admin/MenuItemForm.tsx  # Shared create/edit form for Menu items
+  components/site/SiteHeader.tsx     # Storefront header: nav from menuItems, login/account dropdown via useAuthToken
+  components/site/SiteFooter.tsx     # Storefront footer: site info/social links
+  components/site/PostCard.tsx       # Post summary card (cover image, category, tags, excerpt), reused on homepage/category page
+  components/site/PostContent.tsx    # Renders post.content as Markdown (react-markdown + remark-gfm)
+  components/site/Pagination.tsx     # Page-number links, takes pagination info + basePath
+  components/site/types.ts           # NavItem, SiteInfo shared types
+  components/site/constants.ts       # DEFAULT_SITE_NAME fallback
+  lib/posts.ts                       # getPosts()/getPostBySlug(), Post type, excerptOf() for card excerpts
+  lib/useAuthToken.ts                # Client hook: reads JWT from localStorage, exposes isLoggedIn/username/role/logout()
 ```
 
 ### API endpoints
@@ -148,7 +161,7 @@ Requires claude.ai login with access to the project — not viewable by anyone w
 
 Work is planned in `.claude/plan.md` (overall phased roadmap) plus three parallel tracks with their own detailed plans:
 - `.claude/plan-track-a.md` — Admin Panel (`/admin/*`). Phases A0–A7 are all complete (shell, dashboard, posts, comments, categories, menu, users, settings).
-- `.claude/plan-track-b.md` — Storefront. Not started yet; depends on the Track A models/APIs (Category, MenuItem, SiteSetting, Comment), which are now in place.
+- `.claude/plan-track-b.md` — Storefront. Phases B0–B2 complete (shell, homepage, category page); B3 (post detail — comments, related posts) in progress. B4–B7 (search, reader auth, profile, share/dark mode) not started.
 - `.claude/plan-track-c.md` — Backlog of future ideas (e.g. scheduled publishing), not yet planned in technical detail.
 
 ## Commit convention
@@ -163,6 +176,3 @@ Examples:
 - `Phase 3: add slug and status fields to Post model`
 - `Phase A0: add admin shell layout with fixed sidebar and design tokens`
 
-## Known gaps
-
-- Homepage (`app/page.tsx`) still expects `GET /api/posts` to return a raw array; the endpoint returns `{ posts, pagination }`, so the post list silently renders empty (Track B/storefront scope, not fixed yet)
