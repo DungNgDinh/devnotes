@@ -111,6 +111,35 @@ exports.getPostBySlug = async (req, res) => {
   }
 };
 
+// GET /api/posts/:id/related — public, published posts sharing category/tags
+exports.getRelatedPosts = async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ message: 'Post not found' });
+    }
+
+    const post = await Post.findOne({ _id: req.params.id, status: 'published' });
+    if (!post) return res.status(404).json({ message: 'Post not found' });
+
+    const or = [];
+    if (post.category) or.push({ category: post.category });
+    if (post.tags.length) or.push({ tags: { $in: post.tags } });
+
+    if (!or.length) return res.json([]);
+
+    const limit = Math.min(10, Math.max(1, parseInt(req.query.limit) || 4));
+
+    const related = await Post.find({ _id: { $ne: post._id }, status: 'published', $or: or })
+      .sort({ createdAt: -1 })
+      .limit(limit)
+      .populate('category', 'name slug');
+
+    res.json(related);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
 // POST /api/posts
 exports.createPost = async (req, res) => {
   try {
