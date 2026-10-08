@@ -25,6 +25,13 @@ exports.getPosts = async (req, res) => {
       }
       filter.category = category._id;
     }
+    if (req.query.search) {
+      const search = req.query.search.trim();
+      if (search) {
+        const regex = { $regex: escapeRegex(search), $options: 'i' };
+        filter.$or = [{ title: regex }, { content: regex }];
+      }
+    }
 
     const [posts, total] = await Promise.all([
       Post.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).populate('category', 'name slug'),
