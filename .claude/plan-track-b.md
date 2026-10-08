@@ -57,7 +57,7 @@ Phụ thuộc: nhiều phase ở đây cần các model/API đã dựng ở Trac
 *Mục tiêu: tìm bài viết theo tiêu đề/nội dung.*
 
 1. [x] **[BE]** `GET /api/posts?search=keyword` — thêm filter search (regex hoặc text index Mongo) vào endpoint public hiện có, chỉ tìm trong bài `published`
-2. [ ] **[FE]** Ô search trên Header, kết quả hiển thị trang `/search?q=keyword`
+2. [x] **[FE]** Ô search trên Header, kết quả hiển thị trang `/search?q=keyword`
 
 ---
 

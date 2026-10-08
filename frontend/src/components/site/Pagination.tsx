@@ -12,7 +12,7 @@ export default function Pagination({
 }) {
   if (pagination.totalPages <= 1) return null;
 
-  const hrefFor = (page: number) => `${basePath}?page=${page}`;
+  const hrefFor = (page: number) => `${basePath}${basePath.includes('?') ? '&' : '?'}page=${page}`;
 
   return (
     <nav className="pagination" aria-label="Pagination">

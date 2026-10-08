@@ -51,14 +51,17 @@ export async function getPosts({
   page,
   limit = 9,
   category,
+  search,
 }: {
   page: number;
   limit?: number;
   category?: string;
+  search?: string;
 }): Promise<{ posts: Post[]; pagination: PaginationInfo | null }> {
   try {
     const params = new URLSearchParams({ page: String(page), limit: String(limit) });
     if (category) params.set('category', category);
+    if (search) params.set('search', search);
 
     const res = await fetch(`${API_ENDPOINTS.POSTS}?${params}`, { cache: 'no-store' });
     if (!res.ok) return { posts: [], pagination: null };

@@ -127,6 +127,28 @@
   display: none;
 }
 
+.site-header__search-wrap {
+  display: flex;
+  align-items: center;
+}
+
+.site-header__search-input {
+  width: 200px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.site-header__search-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
 .site-header__account-wrap {
   position: relative;
 }

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import type { NavItem } from './types';
 import { DEFAULT_SITE_NAME } from './constants';
 import { useAuthToken } from '@/src/lib/useAuthToken';
@@ -9,7 +10,18 @@ import { useAuthToken } from '@/src/lib/useAuthToken';
 export default function SiteHeader({ menuItems, siteName }: { menuItems: NavItem[]; siteName: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const { isLoggedIn, username, logout } = useAuthToken();
+  const router = useRouter();
+
+  function handleSearchSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const q = searchQuery.trim();
+    if (!q) return;
+    setSearchOpen(false);
+    router.push(`/search?q=${encodeURIComponent(q)}`);
+  }
 
   return (
     <header className="site-header">
@@ -38,17 +50,34 @@ export default function SiteHeader({ menuItems, siteName }: { menuItems: NavItem
       </nav>
 
       <div className="site-header__controls">
-        <button
-          aria-label="Search"
-          title="Search — coming soon"
-          disabled
-          className="site-header__icon-btn"
-        >
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-          </svg>
-        </button>
+        <div className="site-header__search-wrap">
+          {searchOpen ? (
+            <form onSubmit={handleSearchSubmit} className="site-header__search-form">
+              <input
+                type="text"
+                autoFocus
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                onBlur={() => !searchQuery && setSearchOpen(false)}
+                placeholder="Search posts…"
+                aria-label="Search posts"
+                className="site-header__search-input"
+              />
+            </form>
+          ) : (
+            <button
+              aria-label="Search"
+              title="Search"
+              onClick={() => setSearchOpen(true)}
+              className="site-header__icon-btn"
+            >
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+            </button>
+          )}
+        </div>
 
         <button
           aria-label="Toggle theme"
