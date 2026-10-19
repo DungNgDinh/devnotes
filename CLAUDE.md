@@ -73,8 +73,8 @@ frontend/src/
 ### API endpoints
 | Method | Path | Auth | Notes |
 |--------|------|------|-------|
-| POST | `/api/auth/register` | Public | Always creates `role: 'reader'`; role is never taken from the client |
-| POST | `/api/auth/login` | Public | Returns JWT with `{ userId, role }` payload; `403` if `isActive` is false |
+| POST | `/api/auth/register` | Public | Body: `{ username, email, password }`; always creates `role: 'reader'`; role is never taken from the client |
+| POST | `/api/auth/login` | Public | Body: `{ identifier, password }` — `identifier` matches either `username` or `email`; returns JWT with `{ userId, role }` payload; `403` if `isActive` is false |
 | POST | `/api/auth/logout` | JWT required | Adds token to the in-memory blacklist |
 | GET | `/api/posts` | Public | Published only, paginated (`?page=&limit=`), tag filter (`?tag=a,b`, OR logic) |
 | GET | `/api/posts/slug/:slug` | Public | Published only |

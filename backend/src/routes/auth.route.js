@@ -9,8 +9,8 @@ const tokenBlacklist = require('../utils/tokenBlacklist');
 // Register — public, always creates a reader account (role is never taken from the client)
 router.post('/register', async (req, res) => {
   try {
-    const { username, password } = req.body;
-    const user = new User({ username, password, role: 'reader' });
+    const { username, email, password } = req.body;
+    const user = new User({ username, email, password, role: 'reader' });
     await user.save();
     res.status(201).json({ message: 'Account created successfully' });
   } catch (err) {
@@ -21,8 +21,8 @@ router.post('/register', async (req, res) => {
 // Login
 router.post('/login', async (req, res) => {
   try {
-    const { username, password } = req.body;
-    const user = await User.findOne({ username });
+    const { identifier, password } = req.body;
+    const user = await User.findOne({ $or: [{ username: identifier }, { email: identifier }] });
     if (!user || !(await user.comparePassword(password))) {
       return res.status(401).json({ message: 'Invalid username or password' });
     }
