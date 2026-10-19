@@ -164,6 +164,16 @@ Work is planned in `.claude/plan.md` (overall phased roadmap) plus three paralle
 - `.claude/plan-track-b.md` — Storefront. Phases B0–B2 complete (shell, homepage, category page); B3 (post detail — comments, related posts) in progress. B4–B7 (search, reader auth, profile, share/dark mode) not started.
 - `.claude/plan-track-c.md` — Backlog of future ideas (e.g. scheduled publishing), not yet planned in technical detail.
 
+## Workflow
+
+This is a personal learning project. For every plan item (or group of items) worked on:
+
+1. **Plan first** — read the relevant plan file + roadmap items, then propose a concrete implementation plan before writing any code.
+2. **Wait for approval** — do not start coding until the user explicitly approves the plan.
+3. **Code** — implement exactly what was approved.
+4. **Wait for review** — after coding, stop and let the user review the changes. Do not commit automatically.
+5. **Commit only after approval** — commit only once the user explicitly approves, following the commit convention below. Also tick the completed item's checkbox in the relevant `.claude/plan*.md` file as part of that commit.
+
 ## Commit convention
 
 Commit after each completed item in the plan. Format:
