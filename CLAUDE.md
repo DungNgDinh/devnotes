@@ -157,6 +157,14 @@ Admin panel UI is designed in Claude Design ("Devnotes" project): https://claude
 
 Requires claude.ai login with access to the project — not viewable by anyone without permission. Screens covered: Dashboard (stat cards + recent posts), Posts list/edit (status, category, tags, cover image, SEO fields, markdown write/preview), Comments list/detail (approve/spam/delete), Categories, Menu (drag-to-reorder), Users list/detail (role, active/locked, password change), Site Settings (site info, social links, light/dark theme colors). Style: Bloom & Co. design system (pine/terracotta/ivory palette, Cormorant Garamond + Work Sans), matching `frontend/app/admin/admin.css`.
 
+**Storefront/reader-facing screens** (login, signup, forgot/reset password, profile, homepage, category, post detail, search results) are in the same "Devnotes" project (`projectId: 30390acd-5f47-403e-ada8-9f37643ca611`), as `*.dc.html` files — e.g. `FE Login.dc.html`, `FE Signup.dc.html`, `Forgot Password.dc.html`, `Profile.dc.html`, `Homepage FE.dc.html`, `Post Detail.dc.html`, `Search Results.dc.html`, `Category Page.dc.html`.
+
+**Do NOT use WebFetch or the Artifact tool on the `claude.ai/design/...` URL above — it always 403s (needs a browser session, not a server-side fetch).** Instead, read it directly via the `DesignSync` tool (load its schema first with `ToolSearch("select:DesignSync")` if it isn't loaded yet):
+1. `DesignSync.list_files({ projectId: "30390acd-5f47-403e-ada8-9f37643ca611" })` — lists every screen file in the project.
+2. `DesignSync.get_file({ projectId: "30390acd-5f47-403e-ada8-9f37643ca611", path: "<file from the list>" })` — returns the full `.dc.html` source: inline styles as JS objects, component state/logic in the `<script type="text/x-dc">` block, and the actual copy/labels used. This is the design spec — translate it into the project's real stack (React/Next.js components, Tailwind/CSS) rather than embedding the `.dc.html` as-is.
+
+This only works for reading; `DesignSync`'s write methods (`finalize_plan`/`write_files`/etc.) are for pushing a local component library back to a design-system-type project and are not relevant to pulling screen designs for implementation here.
+
 ## Roadmap
 
 Work is planned in `.claude/plan.md` (overall phased roadmap) plus three parallel tracks with their own detailed plans:
