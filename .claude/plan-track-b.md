@@ -65,7 +65,7 @@ Phụ thuộc: nhiều phase ở đây cần các model/API đã dựng ở Trac
 
 *Mục tiêu: tách biệt với `/admin/login` hiện tại, phục vụ riêng cho reader ở storefront.*
 
-1. [ ] **[FE]** Trang `/login` (reader, khác `/admin/login`) — dùng chung `POST /api/auth/login` đã có
+1. [x] **[FE]** Trang `/login` (reader, khác `/admin/login`) — dùng chung `POST /api/auth/login` đã có
 2. [ ] **[FE]** Trang `/register` — dùng `POST /api/auth/register` đã có (luôn tạo role `reader`)
 3. [ ] **[BE]** `POST /api/auth/forgot-password` — gửi email/token reset (cần cấu hình gửi email — quyết định provider lúc triển khai)
 4. [ ] **[BE]** `POST /api/auth/reset-password` — đổi password bằng token nhận được
