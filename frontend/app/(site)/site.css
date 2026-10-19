@@ -930,6 +930,44 @@
   cursor: not-allowed;
 }
 
+.auth-submit--link {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+}
+
+.auth-intro {
+  font-weight: 300;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--fg-muted);
+  margin: 0 0 20px;
+}
+
+.auth-success {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: center;
+  padding: 8px 0 4px;
+}
+
+.auth-success__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 24px;
+  color: var(--fg);
+  margin: 0;
+}
+
+.auth-success__text {
+  font-weight: 300;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--fg-muted);
+  margin: 0;
+}
+
 .auth-signup-row {
   margin-top: 24px;
   text-align: center;

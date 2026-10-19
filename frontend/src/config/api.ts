@@ -6,6 +6,8 @@ export const API_ENDPOINTS = {
     LOGIN: `${API_URL}/api/auth/login`,
     REGISTER: `${API_URL}/api/auth/register`,
     LOGOUT: `${API_URL}/api/auth/logout`,
+    FORGOT_PASSWORD: `${API_URL}/api/auth/forgot-password`,
+    RESET_PASSWORD: `${API_URL}/api/auth/reset-password`,
   },
   POSTS: `${API_URL}/api/posts`,
   POST_BY_SLUG: (slug: string) => `${API_URL}/api/posts/slug/${slug}`,
