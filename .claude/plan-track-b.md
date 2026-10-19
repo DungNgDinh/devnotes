@@ -68,7 +68,7 @@ Phụ thuộc: nhiều phase ở đây cần các model/API đã dựng ở Trac
 1. [x] **[FE]** Trang `/login` (reader, khác `/admin/login`) — dùng chung `POST /api/auth/login` đã có
 2. [x] **[FE]** Trang `/register` — dùng `POST /api/auth/register` đã có (luôn tạo role `reader`)
 3. [x] **[BE]** `POST /api/auth/forgot-password` — gửi email/token reset (Nodemailer + Ethereal cho dev, rate limit 5/giờ, response generic chống enumeration)
-4. [ ] **[BE]** `POST /api/auth/reset-password` — đổi password bằng token nhận được
+4. [x] **[BE]** `POST /api/auth/reset-password` — đổi password bằng token nhận được (one-time use, rate limit 20/15 phút)
 5. [ ] **[FE]** Trang `/forgot-password` và `/reset-password/[token]`
 
 ---

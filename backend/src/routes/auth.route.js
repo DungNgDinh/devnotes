@@ -17,6 +17,14 @@ const forgotPasswordLimiter = rateLimit({
   message: { message: 'Too many requests, please try again later.' },
 });
 
+const resetPasswordLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: 'Too many requests, please try again later.' },
+});
+
 // Register — public, always creates a reader account (role is never taken from the client)
 router.post('/register', async (req, res) => {
   try {
@@ -75,6 +83,35 @@ router.post('/forgot-password', forgotPasswordLimiter, async (req, res) => {
   } catch (err) {
     console.error('forgot-password error:', err.message);
     res.json(genericResponse);
+  }
+});
+
+// Reset password — consumes a one-time token issued by /forgot-password
+router.post('/reset-password', resetPasswordLimiter, async (req, res) => {
+  try {
+    const { token, newPassword } = req.body;
+    if (!token || !newPassword) {
+      return res.status(400).json({ message: 'Token and new password are required' });
+    }
+
+    const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+    const user = await User.findOne({
+      resetPasswordTokenHash: tokenHash,
+      resetPasswordExpires: { $gt: Date.now() },
+    });
+
+    if (!user) {
+      return res.status(400).json({ message: 'Invalid or expired reset token' });
+    }
+
+    user.password = newPassword;
+    user.resetPasswordTokenHash = null;
+    user.resetPasswordExpires = null;
+    await user.save();
+
+    res.json({ message: 'Password has been reset successfully' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
   }
 });
 
