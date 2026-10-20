@@ -155,6 +155,35 @@ router.patch('/me', authMiddleware, async (req, res) => {
   }
 });
 
+// Change password for the current user — requires the old password, unlike /reset-password
+router.patch('/me/password', authMiddleware, async (req, res) => {
+  try {
+    const { oldPassword, newPassword } = req.body;
+    if (!oldPassword || !newPassword) {
+      return res.status(400).json({ message: 'Old password and new password are required' });
+    }
+    if (newPassword.length < 6) {
+      return res.status(400).json({ message: 'New password must be at least 6 characters' });
+    }
+
+    const user = await User.findById(req.user.userId);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    if (!(await user.comparePassword(oldPassword))) {
+      return res.status(401).json({ message: 'Old password is incorrect' });
+    }
+
+    user.password = newPassword;
+    await user.save();
+
+    res.json({ message: 'Password updated successfully' });
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
+});
+
 // Logout — revoke the current token so it can no longer be used
 router.post('/logout', authMiddleware, (req, res) => {
   tokenBlacklist.add(req.token);

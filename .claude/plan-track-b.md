@@ -80,7 +80,7 @@ Phụ thuộc: nhiều phase ở đây cần các model/API đã dựng ở Trac
 1. [x] **[BE]** Thêm field `email` vào User model (hiện chỉ có `username`) — làm sớm cùng B5 item 1: login hỗ trợ cả username lẫn email qua 1 field `identifier`
 2. [x] **[BE]** `GET /api/auth/me` — lấy thông tin user hiện tại từ token
 3. [x] **[BE]** `PATCH /api/auth/me` — cập nhật tên/email
-4. [ ] **[BE]** `PATCH /api/auth/me/password` — đổi mật khẩu (yêu cầu nhập mật khẩu cũ)
+4. [x] **[BE]** `PATCH /api/auth/me/password` — đổi mật khẩu (yêu cầu nhập mật khẩu cũ)
 5. [ ] **[BE]** `GET /api/auth/me/comments` — lấy danh sách comment của user hiện tại
 6. [ ] **[FE]** Trang `/profile` — form sửa tên/email, form đổi mật khẩu, danh sách lịch sử bình luận
 
