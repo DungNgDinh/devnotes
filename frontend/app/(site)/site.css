@@ -24,8 +24,8 @@
   min-height: 100vh;
 }
 
-/* Palette override for dark mode — wired up in Phase B7. Toggling
-   data-theme="dark" on #site-root is all that will be needed then. */
+/* Palette override for dark mode — toggled via data-theme="dark" on
+   #site-root by the theme button in SiteHeader (see useTheme.ts). */
 #site-root[data-theme='dark'] {
   --bg: #1E2B28;
   --bg-elevated: #274038;
