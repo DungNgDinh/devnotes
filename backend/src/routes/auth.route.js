@@ -4,6 +4,7 @@ const router = express.Router();
 const crypto = require('crypto');
 const rateLimit = require('express-rate-limit');
 const User = require('../models/user.model');
+const Comment = require('../models/comment.model');
 const jwt = require('jsonwebtoken');
 const authMiddleware = require('../middleware/auth.middleware');
 const tokenBlacklist = require('../utils/tokenBlacklist');
@@ -181,6 +182,32 @@ router.patch('/me/password', authMiddleware, async (req, res) => {
     res.json({ message: 'Password updated successfully' });
   } catch (err) {
     res.status(400).json({ message: err.message });
+  }
+});
+
+// Get current user's comment history — all statuses, newest first
+router.get('/me/comments', authMiddleware, async (req, res) => {
+  try {
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const limit = Math.min(50, Math.max(1, parseInt(req.query.limit) || 10));
+    const skip = (page - 1) * limit;
+
+    const filter = { userId: req.user.userId };
+    const [comments, total] = await Promise.all([
+      Comment.find(filter)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .populate('postId', 'title slug'),
+      Comment.countDocuments(filter),
+    ]);
+
+    res.json({
+      comments,
+      pagination: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
   }
 });
 
