@@ -128,6 +128,33 @@ router.get('/me', authMiddleware, async (req, res) => {
   }
 });
 
+// Update current user's username/email — role, isActive, password are never accepted here
+router.patch('/me', authMiddleware, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.userId);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    const { username, email } = req.body;
+    if (username !== undefined) user.username = username;
+    if (email !== undefined) user.email = email?.toLowerCase().trim();
+
+    await user.save();
+
+    const safeUser = user.toObject();
+    delete safeUser.password;
+    delete safeUser.resetPasswordTokenHash;
+    delete safeUser.resetPasswordExpires;
+    res.json({ user: safeUser });
+  } catch (err) {
+    if (err.code === 11000) {
+      return res.status(400).json({ message: 'Username or email is already in use' });
+    }
+    res.status(400).json({ message: err.message });
+  }
+});
+
 // Logout — revoke the current token so it can no longer be used
 router.post('/logout', authMiddleware, (req, res) => {
   tokenBlacklist.add(req.token);
