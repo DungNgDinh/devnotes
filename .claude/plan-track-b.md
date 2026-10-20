@@ -90,7 +90,7 @@ Phụ thuộc: nhiều phase ở đây cần các model/API đã dựng ở Trac
 
 *Mục tiêu: các tính năng nhỏ áp dụng lên trang chi tiết bài viết và toàn site.*
 
-1. [ ] **[FE]** Share button trên trang chi tiết bài viết (share link/social — không cần SDK riêng, dùng share URL chuẩn hoặc Web Share API)
+1. [x] **[FE]** Share button trên trang chi tiết bài viết (share link/social — không cần SDK riêng, dùng share URL chuẩn hoặc Web Share API)
 2. [ ] **[FE]** Dark mode — áp design đã có, toggle lưu preference (localStorage hoặc theo hệ thống)
 
 ---

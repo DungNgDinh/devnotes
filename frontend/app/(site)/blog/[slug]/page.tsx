@@ -7,6 +7,7 @@ import { getPostComments } from '@/src/lib/comments';
 import PostContent from '@/src/components/site/PostContent';
 import CommentSection from '@/src/components/site/CommentSection';
 import PostCard from '@/src/components/site/PostCard';
+import ShareButton from '@/src/components/site/ShareButton';
 
 export async function generateMetadata({
   params,
@@ -58,16 +59,19 @@ export default async function BlogPostPage({
       )}
 
       <div className="post-detail__meta">
-        {post.category && (
-          <Link href={`/category/${post.category.slug}`} className="post-card__category">
-            {post.category.name}
-          </Link>
-        )}
-        <span className="post-card__meta">
-          {new Date(post.createdAt).toLocaleDateString('en-US', {
-            year: 'numeric', month: 'long', day: 'numeric',
-          })}
-        </span>
+        <div className="post-detail__meta-left">
+          {post.category && (
+            <Link href={`/category/${post.category.slug}`} className="post-card__category">
+              {post.category.name}
+            </Link>
+          )}
+          <span className="post-card__meta">
+            {new Date(post.createdAt).toLocaleDateString('en-US', {
+              year: 'numeric', month: 'long', day: 'numeric',
+            })}
+          </span>
+        </div>
+        <ShareButton title={post.title} />
       </div>
 
       <h1 className="post-section__title">{post.title}</h1>
