@@ -78,7 +78,7 @@ Phụ thuộc: nhiều phase ở đây cần các model/API đã dựng ở Trac
 *Mục tiêu: reader tự quản lý tài khoản của mình.*
 
 1. [x] **[BE]** Thêm field `email` vào User model (hiện chỉ có `username`) — làm sớm cùng B5 item 1: login hỗ trợ cả username lẫn email qua 1 field `identifier`
-2. [ ] **[BE]** `GET /api/auth/me` — lấy thông tin user hiện tại từ token
+2. [x] **[BE]** `GET /api/auth/me` — lấy thông tin user hiện tại từ token
 3. [ ] **[BE]** `PATCH /api/auth/me` — cập nhật tên/email
 4. [ ] **[BE]** `PATCH /api/auth/me/password` — đổi mật khẩu (yêu cầu nhập mật khẩu cũ)
 5. [ ] **[BE]** `GET /api/auth/me/comments` — lấy danh sách comment của user hiện tại

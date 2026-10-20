@@ -115,6 +115,19 @@ router.post('/reset-password', resetPasswordLimiter, async (req, res) => {
   }
 });
 
+// Get current user — identity comes from the token, never from a client-supplied id
+router.get('/me', authMiddleware, async (req, res) => {
+  try {
+    const user = await User.findById(req.user.userId).select('-password -resetPasswordTokenHash -resetPasswordExpires');
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+    res.json({ user });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 // Logout — revoke the current token so it can no longer be used
 router.post('/logout', authMiddleware, (req, res) => {
   tokenBlacklist.add(req.token);
