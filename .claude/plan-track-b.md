@@ -82,7 +82,7 @@ Phụ thuộc: nhiều phase ở đây cần các model/API đã dựng ở Trac
 3. [x] **[BE]** `PATCH /api/auth/me` — cập nhật tên/email
 4. [x] **[BE]** `PATCH /api/auth/me/password` — đổi mật khẩu (yêu cầu nhập mật khẩu cũ)
 5. [x] **[BE]** `GET /api/auth/me/comments` — lấy danh sách comment của user hiện tại
-6. [ ] **[FE]** Trang `/profile` — form sửa tên/email, form đổi mật khẩu, danh sách lịch sử bình luận
+6. [x] **[FE]** Trang `/profile` — form sửa tên/email, form đổi mật khẩu, danh sách lịch sử bình luận
 
 ---
 
