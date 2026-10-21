@@ -9,6 +9,8 @@ const jwt = require('jsonwebtoken');
 const authMiddleware = require('../middleware/auth.middleware');
 const tokenBlacklist = require('../utils/tokenBlacklist');
 const { sendResetPasswordEmail } = require('../utils/mailer');
+const AppError = require('../utils/AppError');
+const catchAsync = require('../utils/catchAsync');
 
 const forgotPasswordLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
@@ -27,35 +29,27 @@ const resetPasswordLimiter = rateLimit({
 });
 
 // Register — public, always creates a reader account (role is never taken from the client)
-router.post('/register', async (req, res) => {
-  try {
-    const { username, email, password } = req.body;
-    const user = new User({ username, email, password, role: 'reader' });
-    await user.save();
-    res.status(201).json({ message: 'Account created successfully' });
-  } catch (err) {
-    res.status(400).json({ message: err.message });
-  }
-});
+router.post('/register', catchAsync(async (req, res) => {
+  const { username, email, password } = req.body;
+  const user = new User({ username, email, password, role: 'reader' });
+  await user.save();
+  res.status(201).json({ message: 'Account created successfully' });
+}));
 
 // Login
-router.post('/login', async (req, res) => {
-  try {
-    const { identifier, password } = req.body;
-    const user = await User.findOne({ $or: [{ username: identifier }, { email: identifier }] });
-    if (!user || !(await user.comparePassword(password))) {
-      return res.status(401).json({ message: 'Invalid username or password' });
-    }
-    if (!user.isActive) {
-      return res.status(403).json({ message: 'Account is locked' });
-    }
-
-    const token = jwt.sign({ userId: user._id, role: user.role, username: user.username }, process.env.JWT_SECRET || 'secret_key_blog', { expiresIn: '7d' });
-    res.json({ token });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
+router.post('/login', catchAsync(async (req, res) => {
+  const { identifier, password } = req.body;
+  const user = await User.findOne({ $or: [{ username: identifier }, { email: identifier }] });
+  if (!user || !(await user.comparePassword(password))) {
+    throw new AppError('Invalid username or password', 401);
   }
-});
+  if (!user.isActive) {
+    throw new AppError('Account is locked', 403);
+  }
+
+  const token = jwt.sign({ userId: user._id, role: user.role, username: user.username }, process.env.JWT_SECRET || 'secret_key_blog', { expiresIn: '7d' });
+  res.json({ token });
+}));
 
 // Forgot password — always responds with the same generic message, whether
 // or not the email exists, to avoid leaking which emails have an account.
@@ -88,128 +82,105 @@ router.post('/forgot-password', forgotPasswordLimiter, async (req, res) => {
 });
 
 // Reset password — consumes a one-time token issued by /forgot-password
-router.post('/reset-password', resetPasswordLimiter, async (req, res) => {
-  try {
-    const { token, newPassword } = req.body;
-    if (!token || !newPassword) {
-      return res.status(400).json({ message: 'Token and new password are required' });
-    }
-
-    const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
-    const user = await User.findOne({
-      resetPasswordTokenHash: tokenHash,
-      resetPasswordExpires: { $gt: Date.now() },
-    });
-
-    if (!user) {
-      return res.status(400).json({ message: 'Invalid or expired reset token' });
-    }
-
-    user.password = newPassword;
-    user.resetPasswordTokenHash = null;
-    user.resetPasswordExpires = null;
-    await user.save();
-
-    res.json({ message: 'Password has been reset successfully' });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
+router.post('/reset-password', resetPasswordLimiter, catchAsync(async (req, res) => {
+  const { token, newPassword } = req.body;
+  if (!token || !newPassword) {
+    throw new AppError('Token and new password are required', 400);
   }
-});
+
+  const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+  const user = await User.findOne({
+    resetPasswordTokenHash: tokenHash,
+    resetPasswordExpires: { $gt: Date.now() },
+  });
+
+  if (!user) {
+    throw new AppError('Invalid or expired reset token', 400);
+  }
+
+  user.password = newPassword;
+  user.resetPasswordTokenHash = null;
+  user.resetPasswordExpires = null;
+  await user.save();
+
+  res.json({ message: 'Password has been reset successfully' });
+}));
 
 // Get current user — identity comes from the token, never from a client-supplied id
-router.get('/me', authMiddleware, async (req, res) => {
-  try {
-    const user = await User.findById(req.user.userId).select('-password -resetPasswordTokenHash -resetPasswordExpires');
-    if (!user) {
-      return res.status(404).json({ message: 'User not found' });
-    }
-    res.json({ user });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
+router.get('/me', authMiddleware, catchAsync(async (req, res) => {
+  const user = await User.findById(req.user.userId).select('-password -resetPasswordTokenHash -resetPasswordExpires');
+  if (!user) {
+    throw new AppError('User not found', 404);
   }
-});
+  res.json({ user });
+}));
 
 // Update current user's username/email — role, isActive, password are never accepted here
-router.patch('/me', authMiddleware, async (req, res) => {
-  try {
-    const user = await User.findById(req.user.userId);
-    if (!user) {
-      return res.status(404).json({ message: 'User not found' });
-    }
-
-    const { username, email } = req.body;
-    if (username !== undefined) user.username = username;
-    if (email !== undefined) user.email = email?.toLowerCase().trim();
-
-    await user.save();
-
-    const safeUser = user.toObject();
-    delete safeUser.password;
-    delete safeUser.resetPasswordTokenHash;
-    delete safeUser.resetPasswordExpires;
-    res.json({ user: safeUser });
-  } catch (err) {
-    if (err.code === 11000) {
-      return res.status(400).json({ message: 'Username or email is already in use' });
-    }
-    res.status(400).json({ message: err.message });
+router.patch('/me', authMiddleware, catchAsync(async (req, res) => {
+  const user = await User.findById(req.user.userId);
+  if (!user) {
+    throw new AppError('User not found', 404);
   }
-});
+
+  const { username, email } = req.body;
+  if (username !== undefined) user.username = username;
+  if (email !== undefined) user.email = email?.toLowerCase().trim();
+
+  await user.save();
+
+  const safeUser = user.toObject();
+  delete safeUser.password;
+  delete safeUser.resetPasswordTokenHash;
+  delete safeUser.resetPasswordExpires;
+  res.json({ user: safeUser });
+}));
 
 // Change password for the current user — requires the old password, unlike /reset-password
-router.patch('/me/password', authMiddleware, async (req, res) => {
-  try {
-    const { oldPassword, newPassword } = req.body;
-    if (!oldPassword || !newPassword) {
-      return res.status(400).json({ message: 'Old password and new password are required' });
-    }
-    if (newPassword.length < 6) {
-      return res.status(400).json({ message: 'New password must be at least 6 characters' });
-    }
-
-    const user = await User.findById(req.user.userId);
-    if (!user) {
-      return res.status(404).json({ message: 'User not found' });
-    }
-
-    if (!(await user.comparePassword(oldPassword))) {
-      return res.status(401).json({ message: 'Old password is incorrect' });
-    }
-
-    user.password = newPassword;
-    await user.save();
-
-    res.json({ message: 'Password updated successfully' });
-  } catch (err) {
-    res.status(400).json({ message: err.message });
+router.patch('/me/password', authMiddleware, catchAsync(async (req, res) => {
+  const { oldPassword, newPassword } = req.body;
+  if (!oldPassword || !newPassword) {
+    throw new AppError('Old password and new password are required', 400);
   }
-});
+  if (newPassword.length < 6) {
+    throw new AppError('New password must be at least 6 characters', 400);
+  }
+
+  const user = await User.findById(req.user.userId);
+  if (!user) {
+    throw new AppError('User not found', 404);
+  }
+
+  if (!(await user.comparePassword(oldPassword))) {
+    throw new AppError('Old password is incorrect', 401);
+  }
+
+  user.password = newPassword;
+  await user.save();
+
+  res.json({ message: 'Password updated successfully' });
+}));
 
 // Get current user's comment history — all statuses, newest first
-router.get('/me/comments', authMiddleware, async (req, res) => {
-  try {
-    const page = Math.max(1, parseInt(req.query.page) || 1);
-    const limit = Math.min(50, Math.max(1, parseInt(req.query.limit) || 10));
-    const skip = (page - 1) * limit;
+router.get('/me/comments', authMiddleware, catchAsync(async (req, res) => {
+  const page = Math.max(1, parseInt(req.query.page) || 1);
+  const limit = Math.min(50, Math.max(1, parseInt(req.query.limit) || 10));
+  const skip = (page - 1) * limit;
 
-    const filter = { userId: req.user.userId };
-    const [comments, total] = await Promise.all([
-      Comment.find(filter)
-        .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(limit)
-        .populate('postId', 'title slug'),
-      Comment.countDocuments(filter),
-    ]);
+  const filter = { userId: req.user.userId };
+  const [comments, total] = await Promise.all([
+    Comment.find(filter)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .populate('postId', 'title slug'),
+    Comment.countDocuments(filter),
+  ]);
 
-    res.json({
-      comments,
-      pagination: { total, page, limit, totalPages: Math.ceil(total / limit) },
-    });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-});
+  res.json({
+    comments,
+    pagination: { total, page, limit, totalPages: Math.ceil(total / limit) },
+  });
+}));
 
 // Logout — revoke the current token so it can no longer be used
 router.post('/logout', authMiddleware, (req, res) => {

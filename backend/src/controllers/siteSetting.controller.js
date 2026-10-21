@@ -1,28 +1,21 @@
 const SiteSetting = require('../models/siteSetting.model');
+const catchAsync = require('../utils/catchAsync');
 
 // GET /api/settings — public
-exports.getSettings = async (req, res) => {
-  try {
-    const settings = await SiteSetting.findOne();
-    res.json(settings || new SiteSetting());
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-};
+exports.getSettings = catchAsync(async (req, res) => {
+  const settings = await SiteSetting.findOne();
+  res.json(settings || new SiteSetting());
+});
 
 // PUT /api/admin/settings — admin only
-exports.updateSettings = async (req, res) => {
-  try {
-    const settings = await SiteSetting.findOneAndUpdate(
-      {},
-      { $set: req.body },
-      { new: true, upsert: true, setDefaultsOnInsert: true }
-    );
-    res.json(settings);
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-};
+exports.updateSettings = catchAsync(async (req, res) => {
+  const settings = await SiteSetting.findOneAndUpdate(
+    {},
+    { $set: req.body },
+    { new: true, upsert: true, setDefaultsOnInsert: true }
+  );
+  res.json(settings);
+});
 
 // POST /api/admin/settings/upload-logo — admin only
 exports.uploadLogo = (req, res) => {
