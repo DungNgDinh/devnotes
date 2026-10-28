@@ -18,6 +18,7 @@ const forgotPasswordLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { message: 'Too many requests, please try again later.' },
+  skip: () => process.env.NODE_ENV === 'test',
 });
 
 const resetPasswordLimiter = rateLimit({
@@ -26,6 +27,7 @@ const resetPasswordLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { message: 'Too many requests, please try again later.' },
+  skip: () => process.env.NODE_ENV === 'test',
 });
 
 // Register — public, always creates a reader account (role is never taken from the client)
