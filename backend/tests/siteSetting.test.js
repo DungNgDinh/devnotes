@@ -60,7 +60,7 @@ describe('PUT /api/admin/settings', () => {
     expect(await SiteSetting.countDocuments()).toBe(1);
   });
 
-  it('overwrites the whole socialLinks object instead of merging individual fields', async () => {
+  it('merges nested fields instead of overwriting the whole object', async () => {
     await SiteSetting.create({ socialLinks: { facebook: 'fb.com/old', twitter: 'twitter.com/old' } });
 
     const res = await request(app)
@@ -70,7 +70,21 @@ describe('PUT /api/admin/settings', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.socialLinks.facebook).toBe('fb.com/new');
-    expect(res.body.socialLinks.twitter).toBe('');
+    expect(res.body.socialLinks.twitter).toBe('twitter.com/old');
+  });
+
+  it('merges deeply nested theme fields without touching siblings', async () => {
+    await SiteSetting.create({});
+
+    const res = await request(app)
+      .put('/api/admin/settings')
+      .set('Authorization', adminAuthHeader())
+      .send({ theme: { light: { bg: '#FFFFFF' } } });
+
+    expect(res.status).toBe(200);
+    expect(res.body.theme.light.bg).toBe('#FFFFFF');
+    expect(res.body.theme.light.text).toBe('#1E2B28');
+    expect(res.body.theme.dark.bg).toBe('#1E2B28');
   });
 
   it('rejects a reader token with 403', async () => {

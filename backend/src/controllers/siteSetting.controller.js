@@ -1,6 +1,21 @@
 const SiteSetting = require('../models/siteSetting.model');
 const catchAsync = require('../utils/catchAsync');
 
+// Flattens nested objects into dot-path keys (e.g. { socialLinks: { facebook: 'x' } }
+// becomes { 'socialLinks.facebook': 'x' }) so $set only touches the given
+// sub-fields instead of overwriting the whole nested object.
+function flatten(obj, prefix = '') {
+  return Object.entries(obj).reduce((acc, [key, value]) => {
+    const path = prefix ? `${prefix}.${key}` : key;
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      Object.assign(acc, flatten(value, path));
+    } else {
+      acc[path] = value;
+    }
+    return acc;
+  }, {});
+}
+
 // GET /api/settings — public
 exports.getSettings = catchAsync(async (req, res) => {
   const settings = await SiteSetting.findOne();
@@ -11,7 +26,7 @@ exports.getSettings = catchAsync(async (req, res) => {
 exports.updateSettings = catchAsync(async (req, res) => {
   const settings = await SiteSetting.findOneAndUpdate(
     {},
-    { $set: req.body },
+    { $set: flatten(req.body) },
     { new: true, upsert: true, setDefaultsOnInsert: true }
   );
   res.json(settings);
